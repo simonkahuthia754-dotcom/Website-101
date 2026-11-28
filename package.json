@@ -1,0 +1,19 @@
+{
+  "name": "darkroom",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Free photo-sharing site on Cloudflare Workers, D1 and R2.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate": "wrangler d1 migrations apply darkroom --remote",
+    "db:migrate:local": "wrangler d1 migrations apply darkroom --local",
+    "test": "node --test --experimental-sqlite --no-warnings test/*.test.js",
+    "preview": "node scripts/build-preview.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.40.0"
+  },
+  "engines": { "node": ">=22.5" }
+}

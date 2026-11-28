@@ -1,0 +1,6 @@
+# Copy to .dev.vars for `npm run dev` (never commit .dev.vars).
+PASSWORD_PEPPER=change-me-to-a-long-random-string
+UNSPLASH_ACCESS_KEY=
+PEXELS_API_KEY=
+PIXABAY_API_KEY=
+TURNSTILE_SECRET=
