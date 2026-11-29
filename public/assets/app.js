@@ -106,7 +106,7 @@ function render() {
   closeLightbox();
   const p = new URL(path, 'https://x').pathname;
   let view; for (const [re, fn] of ROUTES) { const m = p.match(re); if (m) { view = fn(m); break; } }
-  app.replaceChildren(...(DEMO ? [h('div', { class: 'demo-banner' }, 'PREVIEW · placeholder art. The live site fills this with real Unsplash, Pexels and Pixabay photos.')] : []), header(), h('main', { id: 'main' }, view || notFound()), footer());
+  app.replaceChildren(header(), h('main', { id: 'main' }, view || notFound()), footer());
 }
 
 /* ---------- Chrome ---------- */

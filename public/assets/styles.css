@@ -210,5 +210,4 @@ textarea.inp{height:auto;min-height:96px;padding:10px 12px;resize:vertical}
 .ft .wrap{display:flex;justify-content:center;gap:10px;padding-block:24px 32px;color:var(--muted);font-size:14px}
 .ft a{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:999px;z-index:90;font-size:14px;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
-.demo-banner{background:var(--amber);color:var(--amber-ink);font:500 12px var(--mono);letter-spacing:.06em;text-align:center;padding:6px 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
