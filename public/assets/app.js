@@ -31,15 +31,14 @@ const ICONS = {
   moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   flag: 'M5 21V4M5 4h11l-2 4 2 4H5', ext: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+  menu: 'M4 6h16M4 12h16M4 18h16', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
 };
 function icon(name, size = 18, fill = false) {
   const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
   for (const [k, v] of Object.entries({ width: size, height: size, viewBox: '0 0 24 24', fill: fill ? 'currentColor' : 'none', stroke: 'currentColor', 'stroke-width': fill ? 0 : 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v);
   p.setAttribute('d', ICONS[name]); s.append(p); return s;
 }
-const logoMark = () => { const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 28); s.setAttribute('height', 28); s.setAttribute('viewBox', '0 0 28 28'); s.setAttribute('aria-hidden', 'true');
-  const c1 = document.createElementNS(NS, 'circle'); c1.setAttribute('cx', 14); c1.setAttribute('cy', 14); c1.setAttribute('r', 10.5); c1.setAttribute('fill', 'none'); c1.setAttribute('stroke', 'currentColor'); c1.setAttribute('stroke-width', 3);
-  const c2 = document.createElementNS(NS, 'circle'); c2.setAttribute('cx', 14); c2.setAttribute('cy', 14); c2.setAttribute('r', 4); c2.setAttribute('fill', 'var(--amber)'); s.append(c1, c2); return s; };
 
 // Only https links to known photo sites leave the app.
 const EXT = ['unsplash.com', 'pexels.com', 'pixabay.com'];
@@ -117,22 +116,31 @@ function searchBox(big, initial = '') {
   return h('form', { class: 'sbox', role: 'search', onsubmit: e => { e.preventDefault(); const q = inp.value.trim(); if (q) go('/s?q=' + encodeURIComponent(q)); } }, icon('search'), inp);
 }
 function header() {
-  const themeBtn = h('button', { class: 'btn bare icon', 'aria-label': 'Toggle dark mode', title: 'Toggle dark mode', onclick: () => { setTheme(isDark() ? 'light' : 'dark'); themeBtn.replaceChildren(icon(isDark() ? 'sun' : 'moon')); } }, icon(isDark() ? 'sun' : 'moon'));
-  let acct;
-  if (S.me) {
-    const pop = h('div', { class: 'menu-pop', hidden: true, role: 'menu' },
-      h('div', { class: 'who' }, 'Signed in as ', h('b', { text: '@' + S.me.username })),
-      link('/u/' + S.me.username, { role: 'menuitem' }, 'Your photos'), link('/settings', { role: 'menuitem' }, 'Settings'),
-      S.me.role === 'admin' ? link('/admin', { role: 'menuitem' }, 'Moderation queue') : null,
-      h('button', { role: 'menuitem', onclick: async () => { await api('/api/auth/logout', { method: 'POST' }).catch(() => {}); S.me = null; toast('Signed out'); go('/'); } }, 'Sign out'));
-    const btn = h('button', { class: 'btn bare icon', 'aria-label': 'Account menu', 'aria-haspopup': 'menu', onclick: e => { e.stopPropagation(); pop.hidden = !pop.hidden; } }, avatar(S.me.displayName));
-    const close = () => (pop.hidden = true); document.addEventListener('click', close); cleanup.push(() => document.removeEventListener('click', close));
-    acct = h('div', { class: 'menu' }, btn, pop);
-  } else acct = link('/login', { class: 'btn bare' }, 'Sign in');
+  const themeBtn = h('button', { class: 'btn bare icon', 'aria-label': 'Toggle dark mode', title: 'Light / dark', onclick: () => { setTheme(isDark() ? 'light' : 'dark'); themeBtn.replaceChildren(icon(isDark() ? 'sun' : 'moon')); } }, icon(isDark() ? 'sun' : 'moon'));
+  const menuBtn = h('button', { class: 'btn bare icon', 'aria-label': 'Open menu', 'aria-expanded': 'false', 'aria-controls': 'drawer', onclick: () => openDrawer() }, icon('menu', 22));
   return h('header', { class: 'hd' }, h('div', { class: 'wrap' },
-    link('/', { class: 'logo', 'aria-label': 'Lemi home' }, logoMark(), h('span', null, 'Lemi')),
-    searchBox(false, path.startsWith('/s') ? qp('q') : ''),
-    h('nav', { class: 'nav', 'aria-label': 'Main' }, themeBtn, acct, link(S.me ? '/upload' : '/join', { class: 'btn amber', 'aria-label': 'Submit a photo' }, icon('up'), h('span', { class: 't' }, 'Submit')))));
+    h('div', { class: 'hl' }, menuBtn, themeBtn, link('/', { class: 'logo', 'aria-label': 'Lemi home' }, 'Lemi')),
+    link(S.me ? '/upload' : '/join', { class: 'btn amber', 'aria-label': 'Submit a photo' }, icon('up'), h('span', { class: 't' }, 'Submit'))));
+  function openDrawer() {
+    const close = () => { scrim.remove(); document.body.style.overflow = ''; removeEventListener('keydown', key); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.focus(); };
+    const key = e => e.key === 'Escape' && close();
+    const nav = (p, label, ic) => link(p, { class: 'di', onclick: close }, ic ? icon(ic, 18) : null, h('span', null, label));
+    const out = h('button', { class: 'di', onclick: async () => { close(); await api('/api/auth/logout', { method: 'POST' }).catch(() => {}); S.me = null; toast('Signed out'); go('/'); } }, h('span', null, 'Sign out'));
+    const panel = h('aside', { class: 'drawer', id: 'drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu' },
+      h('div', { class: 'dh' }, h('span', { class: 'logo' }, 'Lemi'), h('button', { class: 'btn bare icon', 'aria-label': 'Close menu', onclick: close }, icon('x'))),
+      searchBox(false, path.startsWith('/s') ? qp('q') : ''),
+      S.me ? h('div', { class: 'du' }, avatar(S.me.displayName), h('div', null, h('b', { text: S.me.displayName }), h('small', { text: '@' + S.me.username }))) : null,
+      h('div', { class: 'dg' }, h('div', { class: 'eyebrow' }, 'Account'),
+        ...(S.me ? [nav('/u/' + S.me.username, 'Profile', 'user'), nav('/upload', 'Submit a photo', 'up'), nav('/settings', 'Settings', 'gear'), S.me.role === 'admin' ? nav('/admin', 'Moderation', 'flag') : null, out]
+          : [nav('/login', 'Sign in', 'user'), nav('/join', 'Create account', 'up')])),
+      h('div', { class: 'dg' }, h('div', { class: 'eyebrow' }, 'Browse'), nav('/', 'Home'), ...S.config.categories.map(c => nav('/c/' + c, c[0].toUpperCase() + c.slice(1)))),
+      h('div', { class: 'dg' }, nav('/license', 'License')));
+    const scrim = h('div', { class: 'scrim', onclick: e => { if (e.target === scrim) close(); } }, panel);
+    panel.querySelector('form').addEventListener('submit', close);
+    document.body.append(scrim); document.body.style.overflow = 'hidden'; addEventListener('keydown', key); menuBtn.setAttribute('aria-expanded', 'true');
+    cleanup.push(() => scrim.isConnected && close());
+    panel.querySelector('input').focus();
+  }
 }
 function footer() {
   return h('footer', { class: 'ft' }, h('div', { class: 'wrap' }, link('/license', null, 'License'), h('span', null, '© ' + new Date().getFullYear())));
