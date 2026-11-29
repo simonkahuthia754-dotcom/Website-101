@@ -1,7 +1,7 @@
 // Input sanitizers. Everything from a client or a third-party API passes through here.
 import { fail } from './http.js';
 
-export const CATEGORIES = ['nature', 'street', 'architecture', 'portraits', 'travel', 'night', 'minimal', 'animals', 'food', 'film'];
+export const CATEGORIES = ['nature', 'landscapes', 'mountains', 'ocean', 'sky', 'flowers', 'plants', 'animals', 'wildlife', 'pets', 'street', 'city', 'architecture', 'interiors', 'travel', 'africa', 'culture', 'people', 'portraits', 'fashion', 'beauty', 'wedding', 'events', 'food', 'drinks', 'night', 'minimal', 'abstract', 'textures', 'black-and-white', 'film', 'aerial', 'macro', 'space', 'sports', 'fitness', 'cars', 'technology', 'business', 'art', 'music', 'health'];
 // Controls (keep \n optionally), bidi overrides, zero-width & BOM chars: used for spoofing and log/UI tricks.
 const CTRL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g;
 const INVIS = /[​-‏‪-‮⁠-⁩﻿­]/g;

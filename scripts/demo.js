@@ -51,7 +51,7 @@ window.fetch = async (input, opt = {}) => {
   if (!url.pathname.startsWith('/api/')) return realFetch(input, opt);
   await new Promise(r => setTimeout(r, 120));
   const m = (opt.method || 'GET').toUpperCase(), p = url.pathname, q = url.searchParams, body = opt.body ? JSON.parse(opt.body) : {};
-  if (p === '/api/config') return J({ providers: ['demo'], categories: ['nature', 'street', 'architecture', 'portraits', 'travel', 'night', 'minimal', 'animals', 'food', 'film'], turnstileSiteKey: null, autoApprove: true, minLongEdge: 1200 });
+  if (p === '/api/config') return J({ providers: ['demo'], categories: ['nature', 'landscapes', 'mountains', 'ocean', 'sky', 'flowers', 'plants', 'animals', 'wildlife', 'pets', 'street', 'city', 'architecture', 'interiors', 'travel', 'africa', 'culture', 'people', 'portraits', 'fashion', 'beauty', 'wedding', 'events', 'food', 'drinks', 'night', 'minimal', 'abstract', 'textures', 'black-and-white', 'film', 'aerial', 'macro', 'space', 'sports', 'fitness', 'cars', 'technology', 'business', 'art', 'music', 'health'], turnstileSiteKey: null, autoApprove: true, minLongEdge: 1200 });
   if (p === '/api/me' && m === 'GET') return J({ user: me });
   if (p === '/api/me' && m === 'PATCH') { me = { ...me, displayName: body.displayName, bio: body.bio }; return J({ user: me }); }
   if (p === '/api/me/password') return J({ ok: true });

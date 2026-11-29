@@ -50,6 +50,7 @@ const hue = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 36
 const avatar = (name, cls = '') => h('span', { class: 'avatar ' + cls, style: { background: `hsl(${hue(name)} 38% 42%)` }, 'aria-hidden': 'true' }, (String(name).trim()[0] || '?'));
 const fmt = n => (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n));
 const date = t => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+const catLabel = c => { const t = c.replace(/-/g, ' '); return t[0].toUpperCase() + t.slice(1); };
 const SRC = { unsplash: 'Unsplash', pexels: 'Pexels', pixabay: 'Pixabay', demo: 'Sample', community: 'Lemi' };
 
 let toastT;
@@ -95,7 +96,7 @@ if (!DEMO) addEventListener('popstate', () => { path = location.pathname + locat
 const qp = k => new URL(path, 'https://x').searchParams.get(k) || '';
 
 const ROUTES = [
-  [/^\/$/, () => home()], [/^\/c\/([a-z]+)$/, m => home(m[1])], [/^\/s$/, () => searchPage(qp('q'))],
+  [/^\/$/, () => home()], [/^\/c\/([a-z-]+)$/, m => home(m[1])], [/^\/s$/, () => searchPage(qp('q'))],
   [/^\/p\/([A-Za-z0-9]{12})$/, m => photoPage(m[1])], [/^\/u\/([a-z0-9_]{3,24})$/, m => profilePage(m[1])],
   [/^\/upload$/, () => uploadPage()], [/^\/login$/, () => authPage('login')], [/^\/join$/, () => authPage('join')],
   [/^\/settings$/, () => settingsPage()], [/^\/admin$/, () => adminPage()], [/^\/license$/, () => licensePage()],
@@ -133,7 +134,7 @@ function header() {
       h('div', { class: 'dg' }, h('div', { class: 'eyebrow' }, 'Account'),
         ...(S.me ? [nav('/u/' + S.me.username, 'Profile', 'user'), nav('/settings', 'Settings', 'gear'), S.me.role === 'admin' ? nav('/admin', 'Moderation', 'flag') : null, out]
           : [nav('/login', 'Sign in', 'user'), nav('/join', 'Create account', 'plus')])),
-      h('div', { class: 'dg' }, h('div', { class: 'eyebrow' }, 'Browse'), nav('/', 'Home'), ...S.config.categories.map(c => nav('/c/' + c, c[0].toUpperCase() + c.slice(1)))),
+      h('div', { class: 'dg' }, h('div', { class: 'eyebrow' }, 'Browse'), nav('/', 'Home'), h('div', { class: 'dcats' }, S.config.categories.map(c => link('/c/' + c, { class: 'chip', onclick: close }, catLabel(c))))),
       h('div', { class: 'dg' }, nav('/license', 'License')));
     const scrim = h('div', { class: 'scrim', onclick: e => { if (e.target === scrim) close(); } }, panel);
     panel.querySelector('form').addEventListener('submit', close);
@@ -205,16 +206,16 @@ async function like(it, btn) {
 function sizes(it) {
   const L = Math.max(it.w, it.h) || 1, dim = e => { const k = Math.min(1, e / L); return `${Math.round(it.w * k)} × ${Math.round(it.h * k)}`; };
   const orig = `${it.w} × ${it.h}`;
-  if (it.kind === 'community') return [['small', 'Small', dim(640), 'Web, chats, previews'], ['medium', 'Medium', dim(2048), 'Wallpapers, social posts'], ['original', 'Original', orig, 'Print and full detail']];
-  if (it.source === 'pixabay') return [['small', 'Small', dim(640), 'Web, chats, previews'], ['medium', 'Large', dim(1280), 'Wallpapers, social posts'], ['original', 'Original', 'On Pixabay', 'Full size from the source']];
-  return [['small', 'Small', dim(640), 'Web, chats, previews'], ['medium', 'Medium', dim(1920), 'Wallpapers, social posts'], ['original', 'Original', orig, 'Print and full detail']];
+  if (it.kind === 'community') return [['small', 'Small', dim(640)], ['medium', 'Medium', dim(2048)], ['original', 'Original', orig]];
+  if (it.source === 'pixabay') return [['small', 'Small', dim(640)], ['medium', 'Large', dim(1280)], ['original', 'Original', 'On Pixabay']];
+  return [['small', 'Small', dim(640)], ['medium', 'Medium', dim(1920)], ['original', 'Original', orig]];
 }
 let sheetEl = null, sheetKey = null;
 function closeSheet() { if (!sheetEl) return; sheetEl.remove(); sheetEl = null; removeEventListener('keydown', sheetKey); if (!lbEl) document.body.style.overflow = ''; }
 function openSheet(it) {
   closeSheet();
-  const opts = sizes(it).map(([q, label, d, use], i) => h('button', { class: 'sh-opt' + (i === 1 ? ' rec' : ''), onclick: async e => { const b = e.currentTarget; b.disabled = true; try { await dl(it, q); closeSheet(); } finally { b.disabled = false; } } },
-    h('span', null, h('b', null, label, i === 1 ? h('em', null, 'Recommended') : null), h('small', { text: `${d} · ${use}` })), icon('down', 18)));
+  const opts = sizes(it).map(([q, label, d], i) => h('button', { class: 'sh-opt' + (i === 1 ? ' rec' : ''), onclick: async e => { const b = e.currentTarget; b.disabled = true; try { await dl(it, q); closeSheet(); } finally { b.disabled = false; } } },
+    h('span', null, h('b', null, label, i === 1 ? h('em', null, 'Recommended') : null), h('small', { text: d })), icon('down', 18)));
   const sheet = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Download options' },
     h('div', { class: 'grab', 'aria-hidden': 'true' }),
     h('div', { class: 'sh-head' }, h('img', { src: safeImg(it.thumb), alt: '', referrerpolicy: 'no-referrer' }), h('div', { style: { minWidth: 0 } }, h('b', { text: it.alt }), h('small', { text: `by ${it.author}${it.source ? ' · ' + SRC[it.source] : ''}` }))),
@@ -284,7 +285,7 @@ function hero() {
 }
 function catRail(active, onPick) {
   return h('div', { class: 'rail', role: 'toolbar', 'aria-label': 'Categories' },
-    ['all', ...S.config.categories].map(c => h('button', { class: 'chip', 'aria-pressed': String((active || 'all') === c), onclick: () => onPick(c === 'all' ? '' : c) }, c === 'all' ? 'All' : c)));
+    ['all', ...S.config.categories].map(c => h('button', { class: 'chip', 'aria-pressed': String((active || 'all') === c), onclick: () => onPick(c === 'all' ? '' : c) }, c === 'all' ? 'All' : catLabel(c))));
 }
 function home(cat = '') {
   const hasWeb = S.config.providers.length > 0;
@@ -292,7 +293,7 @@ function home(cat = '') {
   const g = grid();
   const loaders = {
     community: page => api(`/api/photos?page=${page}&sort=${sort}${cat ? '&category=' + cat : ''}`).then(d => ({ items: d.items.map(fromCommunity), next: d.next })),
-    web: page => api(`/api/discover?page=${page}${cat ? '&q=' + encodeURIComponent(cat) : ''}`).then(d => ({ items: d.items.map(fromWeb), next: d.items.length ? page + 1 : null })),
+    web: page => api(`/api/discover?page=${page}${cat ? '&q=' + encodeURIComponent(cat.replace(/-/g, ' ')) : ''}`).then(d => ({ items: d.items.map(fromWeb), next: d.items.length ? page + 1 : null })),
   };
   if (!hasWeb) tab = 'community';
   const f = feed(g, p => loaders[tab](p).then(async r => {
@@ -305,7 +306,7 @@ function home(cat = '') {
   function syncTabs() { tabBtns.forEach((b, i) => b.setAttribute('aria-selected', String(['community', 'web'][i] === tab))); sortBox.hidden = tab !== 'community'; }
   syncTabs(); f.more();
   return h('div', null, cat ? null : hero(), h('div', { class: 'wrap' },
-    cat ? h('div', { class: 'prof' }, h('div', null, h('div', { class: 'eyebrow' }, 'Category'), h('h1', { text: cat }))) : null,
+    cat ? h('div', { class: 'prof' }, h('div', null, h('div', { class: 'eyebrow' }, 'Category'), h('h1', { text: catLabel(cat) }))) : null,
     h('div', { class: 'bar2' }, h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Photo sources' }, tabBtns), sortBox),
     catRail(cat, c => go(c ? '/c/' + c : '/')), h('div', { style: { height: '14px' } }), g.el, f.box));
 }
@@ -418,7 +419,7 @@ function uploadPage() {
     if (!title.value) title.value = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 80);
   }
   const title = h('input', { class: 'inp', required: true, maxlength: 80 }), desc = h('textarea', { class: 'inp', maxlength: 600 });
-  const cat = h('select', { class: 'inp', required: true }, h('option', { value: '' }, 'Choose…'), S.config.categories.map(c => h('option', { value: c, text: c[0].toUpperCase() + c.slice(1) })));
+  const cat = h('select', { class: 'inp', required: true }, h('option', { value: '' }, 'Choose…'), S.config.categories.map(c => h('option', { value: c, text: catLabel(c) })));
   const loc = h('input', { class: 'inp', maxlength: 60, placeholder: 'Nairobi, Kenya' }), tags = h('input', { class: 'inp', maxlength: 200, placeholder: 'fog, hills, sunrise' });
   const m = (ph, max) => h('input', { class: 'inp m', placeholder: ph, maxlength: max });
   const cam = h('input', { class: 'inp', maxlength: 40, placeholder: 'Read from file' }), lens = h('input', { class: 'inp', maxlength: 60, placeholder: 'Read from file' });
