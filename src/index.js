@@ -1,4 +1,4 @@
-// Darkroom — Cloudflare Worker entry. Every request (API, media, static assets) passes through here,
+// Lemi — Cloudflare Worker entry. Every request (API, media, static assets) passes through here,
 // so security headers, CSRF checks and error handling are applied uniformly.
 import { json, fail, secure, HttpError, assertSameOrigin, rateLimit, clientIp } from './lib/http.js';
 import { CATEGORIES, text, int } from './lib/validate.js';

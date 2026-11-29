@@ -38,7 +38,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: d1 migrations apply darkroom --remote
+          command: d1 migrations apply lemi --remote
       - name: Deploy Worker
         if: env.HAS_TOKEN == 'true'
         uses: cloudflare/wrangler-action@v3

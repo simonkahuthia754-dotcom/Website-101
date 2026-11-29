@@ -1,4 +1,4 @@
-/* Darkroom — layout: sticky header → full-bleed cover hero with film-edge strip → rail + tabs → JS masonry.
+/* Lemi — layout: sticky header → full-bleed cover hero (credit behind a corner dot) → rail + tabs → JS masonry.
    Photos carry the colour; chrome is ink on paper with one safelight-amber accent. */
 :root{
   --paper:#f4f5f3;--surface:#fff;--sunk:#e9ebe8;--ink:#111312;--muted:#5c6460;--line:#d8dcd9;
@@ -64,17 +64,17 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .hero img.in{opacity:1}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.15) 65%,transparent),linear-gradient(180deg,rgba(0,0,0,.2) 0%,rgba(0,0,0,.1) 40%,rgba(0,0,0,.72) 100%)}
 .hero h1,.hero p{text-shadow:0 2px 24px rgba(0,0,0,.35)}
-.hero .wrap{position:relative;z-index:1;width:100%;padding-block:56px 22px}
+.hero .wrap{position:relative;z-index:1;width:100%;padding-block:56px 48px}
 .hero h1{font:900 clamp(52px,10.5vw,148px)/.86 var(--display);text-transform:uppercase;letter-spacing:-.005em;max-width:11ch}
 .hero h1 em{font-style:normal;color:var(--amber)}
 .hero p{max-width:46ch;margin:16px 0 22px;font-size:clamp(16px,1.6vw,19px);color:rgba(244,245,243,.86)}
 .hero .sbox{max-width:640px;height:54px;background:rgba(255,255,255,.95);color:#111312}
 .hero .sbox svg{color:#5c6460}
 .hero .sbox input::placeholder{color:#6b726e}
-.edge{position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.18)}
-.edge .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;padding-block:10px;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(244,245,243,.75)}
-.edge a{color:#fff;text-decoration-color:rgba(255,255,255,.4)}
-.edge .fr{color:var(--amber)}
+.hcred{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:16px;z-index:2;display:flex;align-items:center;gap:8px}
+.hcred .dot{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.35);color:#fff;font:600 13px var(--mono);cursor:pointer;backdrop-filter:blur(6px)}
+.hcred .tip{font-size:12px;background:rgba(0,0,0,.55);padding:5px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+.hcred a{color:#fff}
 
 /* rail, tabs */
 .bar2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:22px 14px}
@@ -207,8 +207,7 @@ textarea.inp{height:auto;min-height:96px;padding:10px 12px;resize:vertical}
 
 /* footer, toast */
 .ft{border-top:1px solid var(--line);margin-top:24px}
-.ft .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding-block:28px 40px;color:var(--muted);font-size:14px}
-.ft b{color:var(--ink);font:900 20px var(--display);text-transform:uppercase}
+.ft .wrap{display:flex;justify-content:center;gap:10px;padding-block:24px 32px;color:var(--muted);font-size:14px}
 .ft a{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:999px;z-index:90;font-size:14px;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
 .demo-banner{background:var(--amber);color:var(--amber-ink);font:500 12px var(--mono);letter-spacing:.06em;text-align:center;padding:6px 16px}

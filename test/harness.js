@@ -32,18 +32,18 @@ export const makeLimiter = (limit = 1e9) => { const c = new Map(); return { limi
 export function makeEnv(over = {}) {
   return {
     DB: makeD1(), BUCKET: makeR2(),
-    ASSETS: { fetch: async () => new Response('<!doctype html><title>Darkroom</title>', { headers: { 'content-type': 'text/html' } }) },
+    ASSETS: { fetch: async () => new Response('<!doctype html><title>Lemi</title>', { headers: { 'content-type': 'text/html' } }) },
     RL_AUTH: makeLimiter(), RL_WRITE: makeLimiter(), RL_UPLOAD: makeLimiter(), RL_READ: makeLimiter(),
     AUTO_APPROVE: 'true', MIN_LONG_EDGE: '1200', PASSWORD_PEPPER: 'test-pepper', ...over,
   };
 }
 
 export const ctx = { waitUntil: p => p, passThroughOnException() {} };
-const ORIGIN = 'https://darkroom.test';
+const ORIGIN = 'https://lemi.test';
 export function client(worker, env) {
   let cookie = '';
   const call = async (method, path, { body, form, headers = {}, raw } = {}) => {
-    const h = { 'x-darkroom': '1', origin: ORIGIN, 'cf-connecting-ip': '1.2.3.4', ...headers };
+    const h = { 'x-lemi': '1', origin: ORIGIN, 'cf-connecting-ip': '1.2.3.4', ...headers };
     if (cookie) h.cookie = cookie;
     let payload;
     if (form) { const r = new Request(ORIGIN, { method: 'POST', body: form }); payload = await r.arrayBuffer(); h['content-type'] = r.headers.get('content-type'); h['content-length'] = String(payload.byteLength); }

@@ -61,7 +61,7 @@ export async function readJson(req, max = 16384) {
 // (a cross-site form cannot set it, and a cross-site fetch would need a CORS preflight we never grant).
 export function assertSameOrigin(req) {
   const url = new URL(req.url), origin = req.headers.get('origin'), site = req.headers.get('sec-fetch-site');
-  if (req.headers.get('x-darkroom') !== '1') fail(403, 'csrf', 'Request blocked.');
+  if (req.headers.get('x-lemi') !== '1') fail(403, 'csrf', 'Request blocked.');
   if (origin && origin !== url.origin) fail(403, 'csrf', 'Request blocked.');
   if (!origin && site && site !== 'same-origin') fail(403, 'csrf', 'Request blocked.');
 }

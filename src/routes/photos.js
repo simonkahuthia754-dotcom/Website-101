@@ -174,7 +174,7 @@ export async function media(req, env, { size, id }, ctx) {
   if (!obj) fail(404, 'not_found', 'Not found.');
   const dl = new URL(req.url).searchParams.get('dl') === '1';
   const mime = ['image/jpeg', 'image/png', 'image/webp'].includes(p.mime) ? p.mime : 'application/octet-stream';
-  const name = (p.title.normalize('NFKD').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 60) || 'photo') + `-darkroom-${p.id}.${p.k.split('.').pop()}`;
+  const name = (p.title.normalize('NFKD').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 60) || 'photo') + `-lemi-${p.id}.${p.k.split('.').pop()}`;
   if (dl && size === 'o') { await rateLimit(env, 'RL_READ', 'dl:' + clientIp(req)); ctx.waitUntil(env.DB.prepare('UPDATE photos SET downloads=downloads+1 WHERE id=?').bind(p.id).run()); }
   return secure(new Response(obj.body, { headers: {
     'content-type': mime, 'content-length': String(obj.size), etag: obj.httpEtag,

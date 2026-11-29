@@ -1,4 +1,4 @@
-// Preview-only: simulates the Darkroom API in the browser with painted sample frames.
+// Preview-only: simulates the Lemi API in the browser with painted sample frames.
 // Loaded ONLY by the standalone preview build (scripts/build-preview.js), never by the deployed site.
 (() => {
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -81,7 +81,7 @@ window.fetch = async (input, opt = {}) => {
   }
   return E(404, 'Not found.');
 };
-window.__DARKROOM_DEMO__ = {
+window.__LEMI_DEMO__ = {
   async upload(fd, onProgress) {
     for (let i = 1; i <= 10; i++) { await new Promise(r => setTimeout(r, 80)); onProgress(i / 10); }
     const display = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(fd.get('display')); });

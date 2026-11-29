@@ -8,7 +8,7 @@ const H = {
   pexels: { img: ['images.pexels.com'], page: ['pexels.com'] },
   pixabay: { img: ['pixabay.com', 'cdn.pixabay.com'], page: ['pixabay.com'] },
 };
-const UTM = 'utm_source=darkroom&utm_medium=referral'; // required by Unsplash attribution guidelines
+const UTM = 'utm_source=lemi&utm_medium=referral'; // required by Unsplash attribution guidelines
 
 function item(source, o) {
   const h = H[source];
@@ -61,10 +61,10 @@ export const enabled = env => Object.keys(PROVIDERS).filter(k => env[PROVIDERS[k
 // Cache upstream answers at the edge so free-tier quotas (e.g. Unsplash demo: 50 req/h) go a long way.
 async function cachedFetch(ctx, url, headers, ttl) {
   const cache = globalThis.caches?.default;
-  const key = new Request(`https://cache.darkroom.internal/${await digest(url)}`);
+  const key = new Request(`https://cache.lemi.internal/${await digest(url)}`);
   const hit = cache && await cache.match(key);
   if (hit) return hit.json();
-  const r = await fetch(url, { headers: { ...headers, 'user-agent': 'Darkroom/1.0' }, cf: { cacheTtl: ttl } });
+  const r = await fetch(url, { headers: { ...headers, 'user-agent': 'Lemi/1.0' }, cf: { cacheTtl: ttl } });
   if (!r.ok) throw new Error(`upstream ${r.status}`);
   const len = +r.headers.get('content-length') || 0;
   if (len > 2e6) throw new Error('upstream too large');

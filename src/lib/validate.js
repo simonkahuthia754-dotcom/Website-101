@@ -22,9 +22,9 @@ export function username(v) {
   if (RESERVED.has(s)) fail(400, 'invalid', 'That username is reserved.');
   return s;
 }
-const RESERVED = new Set(['admin', 'administrator', 'root', 'api', 'media', 'darkroom', 'support', 'help', 'login', 'join', 'upload', 'settings', 'search', 'explore', 'system', 'moderator', 'null', 'undefined']);
+const RESERVED = new Set(['admin', 'administrator', 'root', 'api', 'media', 'lemi', 'support', 'help', 'login', 'join', 'upload', 'settings', 'search', 'explore', 'system', 'moderator', 'null', 'undefined']);
 
-const WEAK = new Set(['password', 'password1', 'password123', '12345678', '123456789', '1234567890', 'qwertyuiop', 'iloveyou', 'letmein123', 'admin12345', 'photography', 'darkroom123']);
+const WEAK = new Set(['password', 'password1', 'password123', '12345678', '123456789', '1234567890', 'qwertyuiop', 'iloveyou', 'letmein123', 'admin12345', 'photography', 'lemi123']);
 export function password(v, uname = '') {
   if (typeof v !== 'string' || v.length < 10 || v.length > 128) fail(400, 'invalid', 'Password must be 10–128 characters.');
   const low = v.toLowerCase();

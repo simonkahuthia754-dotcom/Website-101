@@ -4,7 +4,7 @@ import { fail, clientIp } from './http.js';
 const enc = new TextEncoder();
 const ITER = 100000; // Workers' PBKDF2 ceiling
 const SESSION_DAYS = 30;
-export const COOKIE = '__Host-dr_session';
+export const COOKIE = '__Host-lemi_session';
 
 export const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -52,7 +52,7 @@ export async function createSession(env, req, userId) {
 export const clearCookie = `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
 
 export function readToken(req) {
-  const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)__Host-dr_session=([A-Za-z0-9_-]{43})(?:;|$)/);
+  const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)__Host-lemi_session=([A-Za-z0-9_-]{43})(?:;|$)/);
   return m ? m[1] : null;
 }
 

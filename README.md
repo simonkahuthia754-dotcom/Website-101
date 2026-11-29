@@ -1,4 +1,4 @@
-# Darkroom (Website-101)
+# Lemi (Website-101)
 
 Free, high-resolution photo downloads and a home for photographers. People upload their own work, credit themselves and share their camera settings, and the site also shows free photos from **Unsplash, Pexels and Pixabay**. It runs entirely on Cloudflare: **Workers** (code), **D1** (database), **R2** (image storage), **Turnstile** (bot check) and **Rate Limiting**.
 
@@ -36,8 +36,8 @@ Run `npm test` to see it all exercised: 14 end-to-end tests covering XSS payload
 
 Every push to `main` runs the tests, applies database migrations and deploys. You only need the Cloudflare dashboard and GitHub settings.
 
-1. **Database:** already created. The D1 database `darkroom` exists and its ID is in `wrangler.jsonc`. The schema is applied.
-2. **Image storage:** in the Cloudflare dashboard open **R2 → Enable R2** (the free tier includes 10 GB), then **Create bucket** named `darkroom-photos`.
+1. **Database:** already created. The D1 database `lemi` exists and its ID is in `wrangler.jsonc`. The schema is applied.
+2. **Image storage:** in the Cloudflare dashboard open **R2 → Enable R2** (the free tier includes 10 GB), then **Create bucket** named `lemi-photos`.
 3. **API token:** Cloudflare dashboard → **My Profile → API Tokens → Create Token → "Edit Cloudflare Workers"** template. Add the **D1: Edit** permission. Copy the token.
 4. **GitHub secrets:** repo → **Settings → Secrets and variables → Actions → New repository secret**:
    - `CLOUDFLARE_API_TOKEN`: the token from step 3
@@ -47,8 +47,8 @@ Every push to `main` runs the tests, applies database migrations and deploys. Yo
      - `UNSPLASH_ACCESS_KEY`: [unsplash.com/developers](https://unsplash.com/developers) → New Application → Access Key (demo limit is 50 requests/hour; responses are edge-cached for 30–60 min)
      - `PEXELS_API_KEY`: [pexels.com/api](https://www.pexels.com/api/)
      - `PIXABAY_API_KEY`: [pixabay.com/api/docs](https://pixabay.com/api/docs/)
-5. **Deploy:** repo → **Actions → Test & deploy → Run workflow** (or push any commit). Your site appears at `https://darkroom.<your-subdomain>.workers.dev`.
-6. **Make yourself admin:** sign up on the site, then in Cloudflare → **D1 → darkroom → Console** run:
+5. **Deploy:** repo → **Actions → Test & deploy → Run workflow** (or push any commit). Your site appears at `https://lemi.<your-subdomain>.workers.dev`.
+6. **Make yourself admin:** sign up on the site, then in Cloudflare → **D1 → lemi → Console** run:
    ```sql
    UPDATE users SET role='admin' WHERE username='your_username';
    ```
@@ -56,7 +56,7 @@ Every push to `main` runs the tests, applies database migrations and deploys. Yo
 ### Optional hardening
 
 - **Turnstile:** Cloudflare → Turnstile → Add site. Put the *site key* in `TURNSTILE_SITE_KEY` in `wrangler.jsonc` and add the *secret key* as the GitHub secret `TURNSTILE_SECRET`.
-- **Custom domain:** Workers → darkroom → Settings → Domains & Routes. Then in that zone turn on *Always Use HTTPS*, *Bot Fight Mode*, the *WAF managed ruleset*, and submit the domain to [hstspreload.org](https://hstspreload.org).
+- **Custom domain:** Workers → lemi → Settings → Domains & Routes. Then in that zone turn on *Always Use HTTPS*, *Bot Fight Mode*, the *WAF managed ruleset*, and submit the domain to [hstspreload.org](https://hstspreload.org).
 - **Auto-approve uploads:** set `AUTO_APPROVE` to `"true"` in `wrangler.jsonc` (default: a moderator approves each photo).
 
 ## Local development (laptop or Termux)
@@ -88,4 +88,4 @@ scripts/                offline preview build
 
 ## Licensing notes
 
-Community uploads are offered under the Darkroom License shown at `/license`. Web picks keep their providers' licenses: each one is credited to its photographer with a link back, Unsplash downloads trigger Unsplash's download endpoint as its API guidelines require, and Pixabay images are shown only as search results, never stored.
+Community uploads are offered under the Lemi License shown at `/license`. Web picks keep their providers' licenses: each one is credited to its photographer with a link back, Unsplash downloads trigger Unsplash's download endpoint as its API guidelines require, and Pixabay images are shown only as search results, never stored.

@@ -1,4 +1,4 @@
--- Darkroom schema (Cloudflare D1 / SQLite)
+-- Lemi schema (Cloudflare D1 / SQLite)
 CREATE TABLE users (
   id TEXT PRIMARY KEY,
   username TEXT NOT NULL UNIQUE COLLATE NOCASE,

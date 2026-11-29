@@ -1,5 +1,5 @@
 {
-  "name": "darkroom",
+  "name": "lemi",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -7,8 +7,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:migrate": "wrangler d1 migrations apply darkroom --remote",
-    "db:migrate:local": "wrangler d1 migrations apply darkroom --local",
+    "db:migrate": "wrangler d1 migrations apply lemi --remote",
+    "db:migrate:local": "wrangler d1 migrations apply lemi --local",
     "test": "node --test --experimental-sqlite --no-warnings test/*.test.js",
     "preview": "node scripts/build-preview.js"
   },

@@ -1,9 +1,9 @@
-// Darkroom front end. Vanilla JS, no build step.
+// Lemi front end. Vanilla JS, no build step.
 // Security: every DOM node is built with createElement/textContent — no innerHTML anywhere —
 // and every external link passes safeHref(). Works with the strict CSP (no inline script/style attrs from data).
 (() => {
 'use strict';
-const DEMO = !!window.__DARKROOM_DEMO__;
+const DEMO = !!window.__LEMI_DEMO__;
 const app = document.getElementById('app');
 const S = { me: null, config: { providers: [], categories: [], turnstileSiteKey: null, minLongEdge: 1200 }, saved: null };
 
@@ -51,25 +51,25 @@ const hue = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 36
 const avatar = (name, cls = '') => h('span', { class: 'avatar ' + cls, style: { background: `hsl(${hue(name)} 38% 42%)` }, 'aria-hidden': 'true' }, (String(name).trim()[0] || '?'));
 const fmt = n => (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n));
 const date = t => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-const SRC = { unsplash: 'Unsplash', pexels: 'Pexels', pixabay: 'Pixabay', demo: 'Sample', community: 'Darkroom' };
+const SRC = { unsplash: 'Unsplash', pexels: 'Pexels', pixabay: 'Pixabay', demo: 'Sample', community: 'Lemi' };
 
 let toastT;
 function toast(msg) { let t = document.querySelector('.toast'); if (!t) { t = h('div', { class: 'toast', role: 'status' }); document.body.append(t); } t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2600); }
 
 /* ---------- API ---------- */
 async function api(path, { method = 'GET', body } = {}) {
-  const opt = { method, credentials: 'same-origin', headers: { 'x-darkroom': '1', accept: 'application/json' } };
+  const opt = { method, credentials: 'same-origin', headers: { 'x-lemi': '1', accept: 'application/json' } };
   if (body !== undefined) { opt.headers['content-type'] = 'application/json'; opt.body = JSON.stringify(body); }
-  let r; try { r = await fetch(path, opt); } catch { throw new Error('Can’t reach Darkroom. Check your connection.'); }
+  let r; try { r = await fetch(path, opt); } catch { throw new Error('Can’t reach Lemi. Check your connection.'); }
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(d.error?.message || 'Something went wrong. Try again.'), { code: d.error?.code, status: r.status });
   return d;
 }
 // XHR for uploads so we can show progress.
 function upload(form, onProgress) {
-  if (DEMO) return window.__DARKROOM_DEMO__.upload(form, onProgress);
+  if (DEMO) return window.__LEMI_DEMO__.upload(form, onProgress);
   return new Promise((res, rej) => {
-    const x = new XMLHttpRequest(); x.open('POST', '/api/photos'); x.setRequestHeader('x-darkroom', '1'); x.responseType = 'json';
+    const x = new XMLHttpRequest(); x.open('POST', '/api/photos'); x.setRequestHeader('x-lemi', '1'); x.responseType = 'json';
     x.upload.onprogress = e => e.lengthComputable && onProgress(e.loaded / e.total);
     x.onload = () => (x.status < 300 ? res(x.response) : rej(new Error(x.response?.error?.message || 'Upload failed. Try again.')));
     x.onerror = () => rej(new Error('Upload failed. Check your connection.'));
@@ -106,11 +106,11 @@ function render() {
   closeLightbox();
   const p = new URL(path, 'https://x').pathname;
   let view; for (const [re, fn] of ROUTES) { const m = p.match(re); if (m) { view = fn(m); break; } }
-  app.replaceChildren(...(DEMO ? [h('div', { class: 'demo-banner' }, 'PREVIEW — sample frames and a simulated server. Deploy to Cloudflare for the real thing.')] : []), header(), h('main', { id: 'main' }, view || notFound()), footer());
+  app.replaceChildren(...(DEMO ? [h('div', { class: 'demo-banner' }, 'PREVIEW · placeholder art. The live site fills this with real Unsplash, Pexels and Pixabay photos.')] : []), header(), h('main', { id: 'main' }, view || notFound()), footer());
 }
 
 /* ---------- Chrome ---------- */
-function setTheme(t) { const r = document.documentElement; const dark = t === 'dark'; r.dataset.theme = t; try { localStorage.setItem('dr-theme', t); } catch {} return dark; }
+function setTheme(t) { const r = document.documentElement; const dark = t === 'dark'; r.dataset.theme = t; try { localStorage.setItem('lemi-theme', t); } catch {} return dark; }
 const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
 function searchBox(big, initial = '') {
   const inp = h('input', { type: 'search', name: 'q', placeholder: big ? 'Search mountains, streets, faces, film…' : 'Search photos', 'aria-label': 'Search photos', value: initial, maxlength: 80, autocomplete: 'off' });
@@ -130,15 +130,12 @@ function header() {
     acct = h('div', { class: 'menu' }, btn, pop);
   } else acct = link('/login', { class: 'btn bare' }, 'Sign in');
   return h('header', { class: 'hd' }, h('div', { class: 'wrap' },
-    link('/', { class: 'logo', 'aria-label': 'Darkroom home' }, logoMark(), h('span', null, 'Darkroom')),
+    link('/', { class: 'logo', 'aria-label': 'Lemi home' }, logoMark(), h('span', null, 'Lemi')),
     searchBox(false, path.startsWith('/s') ? qp('q') : ''),
     h('nav', { class: 'nav', 'aria-label': 'Main' }, themeBtn, acct, link(S.me ? '/upload' : '/join', { class: 'btn amber', 'aria-label': 'Submit a photo' }, icon('up'), h('span', { class: 't' }, 'Submit')))));
 }
 function footer() {
-  const prov = S.config.providers.map(p => SRC[p]);
-  return h('footer', { class: 'ft' }, h('div', { class: 'wrap' },
-    h('div', null, h('b', null, 'Darkroom'), h('div', null, 'Free photos, credited to the people who made them.')),
-    h('div', null, link('/license', null, 'License'), ' · ', prov.length ? `Web picks via ${prov.join(', ')}` : 'Community photos', ' · © ', new Date().getFullYear())));
+  return h('footer', { class: 'ft' }, h('div', { class: 'wrap' }, link('/license', null, 'License'), h('span', null, '© ' + new Date().getFullYear())));
 }
 function notFound() { return h('div', { class: 'wrap empty' }, h('h3', null, 'Nothing developed here'), h('p', null, 'That page doesn’t exist or was taken down.'), link('/', { class: 'btn ink' }, 'Back to photos')); }
 
@@ -222,15 +219,17 @@ function openLightbox(list, i) {
 
 /* ---------- Pages ---------- */
 function hero() {
-  const img = h('img', { alt: '', referrerpolicy: 'no-referrer' }), edge = h('div', { class: 'wrap' }, h('span', { class: 'fr' }, '▸ 01A'), h('span', null, 'Darkroom commons'));
+  // Clean hero; the photographer credit (required by the image APIs) sits behind a small corner button.
+  const img = h('img', { alt: '', referrerpolicy: 'no-referrer' }), credit = h('div', { class: 'hcred', hidden: true });
   img.onload = () => img.classList.add('in');
   api('/api/cover').then(({ cover: c }) => {
     if (!c) return; img.src = safeImg(c.display); img.alt = c.alt || '';
-    edge.replaceChildren(h('span', { class: 'fr' }, '▸ 01A'), h('span', null, 'Cover: ', extLink(c.authorUrl, c.author), ' / ', extLink(c.sourceUrl, SRC[c.source])), h('span', null, `${c.width}×${c.height}`), h('span', null, 'Free to use'));
+    credit.hidden = false;
+    const tip = h('span', { class: 'tip', hidden: true }, 'Photo by ', extLink(c.authorUrl, c.author), ' on ', extLink(c.sourceUrl, SRC[c.source]));
+    credit.replaceChildren(tip, h('button', { class: 'dot', 'aria-label': 'Photo credit', onclick: () => (tip.hidden = !tip.hidden) }, 'i'));
   }).catch(() => {});
   return h('section', { class: 'hero' }, img,
-    h('div', { class: 'wrap' }, h('h1', null, 'Every frame, ', h('em', null, 'free'), ' to use.'), h('p', null, 'High-resolution photos from photographers everywhere. Upload your own, credit yourself, share how you shot it.'), searchBox(true)),
-    h('div', { class: 'edge' }, edge));
+    h('div', { class: 'wrap' }, h('h1', null, 'Every frame, ', h('em', null, 'free'), ' to use.'), h('p', null, 'High-resolution photos from photographers everywhere. Upload your own, credit yourself, share how you shot it.'), searchBox(true)), credit);
 }
 function catRail(active, onPick) {
   return h('div', { class: 'rail', role: 'toolbar', 'aria-label': 'Categories' },
@@ -238,7 +237,7 @@ function catRail(active, onPick) {
 }
 function home(cat = '') {
   const hasWeb = S.config.providers.length > 0;
-  let tab = sessionStorage.getItem('dr-tab') || 'community', sort = 'new';
+  let tab = sessionStorage.getItem('lemi-tab') || 'community', sort = 'new';
   const g = grid();
   const loaders = {
     community: page => api(`/api/photos?page=${page}&sort=${sort}${cat ? '&category=' + cat : ''}`).then(d => ({ items: d.items.map(fromCommunity), next: d.next })),
@@ -250,7 +249,7 @@ function home(cat = '') {
     if (!r.items.length && p === 1) g.el.replaceChildren(h('div', { class: 'empty' }, h('h3', null, 'The commons is empty'), h('p', null, 'Be the first to submit a photo.'), link(S.me ? '/upload' : '/join', { class: 'btn amber' }, 'Submit a photo')));
     return r;
   }));
-  const tabBtns = [['community', 'Community'], ...(hasWeb ? [['web', 'Web picks']] : [])].map(([k, label]) => h('button', { role: 'tab', 'aria-selected': String(tab === k), onclick: () => { tab = k; sessionStorage.setItem('dr-tab', k); syncTabs(); f.reset(); } }, label));
+  const tabBtns = [['community', 'Community'], ...(hasWeb ? [['web', 'Web picks']] : [])].map(([k, label]) => h('button', { role: 'tab', 'aria-selected': String(tab === k), onclick: () => { tab = k; sessionStorage.setItem('lemi-tab', k); syncTabs(); f.reset(); } }, label));
   const sortBox = h('div', { class: 'sortsel' }, [['new', 'Latest'], ['popular', 'Popular']].map(([k, l]) => h('button', { class: 'chip', 'aria-pressed': String(sort === k), onclick: e => { sort = k; sortBox.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); f.reset(); } }, l)));
   function syncTabs() { tabBtns.forEach((b, i) => b.setAttribute('aria-selected', String(['community', 'web'][i] === tab))); sortBox.hidden = tab !== 'community'; }
   syncTabs(); f.more();
@@ -297,10 +296,10 @@ function photoPage(id) {
           h('div', { class: 'facts' }, h('div', null, h('span', { class: 'eyebrow' }, 'Likes'), h('b', { text: fmt(p.likes) })), h('div', null, h('span', { class: 'eyebrow' }, 'Downloads'), h('b', { text: fmt(p.downloads) })),
             h('div', null, h('span', { class: 'eyebrow' }, 'Published'), h('b', { text: date(p.createdAt) })), p.location ? h('div', null, h('span', { class: 'eyebrow' }, 'Location'), h('b', { text: p.location })) : null),
           p.tags.length ? h('div', { class: 'tags' }, p.tags.map(t => link('/s?q=' + encodeURIComponent(t), { class: 'chip' }, t))) : null),
-        h('aside', { class: 'strip', 'aria-label': 'Camera settings' }, h('div', { class: 'eyebrow' }, h('span', null, '▸ Exposure data'), h('span', { text: 'DR-' + p.id.slice(0, 6).toUpperCase() })),
+        h('aside', { class: 'strip', 'aria-label': 'Camera settings' }, h('div', { class: 'eyebrow' }, h('span', null, '▸ Exposure data'), h('span', { text: 'LM-' + p.id.slice(0, 6).toUpperCase() })),
           h('dl', null, kv.map(([k, v]) => h('div', null, h('dt', { text: k }), h('dd', { text: v })))))),
       more.length ? h('section', null, h('h2', { class: 'sect' }, `More from ${p.user.displayName}`), moreG.el) : null);
-    document.title = `${p.title} by ${p.user.displayName} · Darkroom`;
+    document.title = `${p.title} by ${p.user.displayName} · Lemi`;
   }).catch(e => root.replaceChildren(e.status === 404 ? notFound() : h('div', { class: 'empty' }, h('p', { text: e.message }))));
   return root;
 }
@@ -313,7 +312,7 @@ function profilePage(username) {
       h('div', { class: 'facts' }, h('div', null, h('span', { class: 'eyebrow' }, 'Photos'), h('b', { text: String(items.filter(i => !i.status || i.status === 'approved').length) })), h('div', null, h('span', { class: 'eyebrow' }, 'Likes'), h('b', { text: fmt(u.likes) })), h('div', null, h('span', { class: 'eyebrow' }, 'Downloads'), h('b', { text: fmt(u.downloads) })))),
       mine ? h('div', { class: 'acts' }, link('/settings', { class: 'btn' }, 'Edit profile'), link('/upload', { class: 'btn amber' }, icon('up', 16), 'Submit')) : null),
       items.length ? g.el : h('div', { class: 'empty' }, h('h3', null, 'No photos yet'), h('p', null, mine ? 'Your submissions will show up here.' : 'Check back soon.')));
-    document.title = `${u.displayName} · Darkroom`;
+    document.title = `${u.displayName} · Lemi`;
   }).catch(e => root.replaceChildren(e.status === 404 ? notFound() : h('div', { class: 'empty' }, h('p', { text: e.message }))));
   return root;
 }
@@ -328,10 +327,10 @@ function authPage(mode) {
   const btn = h('button', { class: 'btn ink', style: { width: '100%', height: '46px' } }, join ? 'Create account' : 'Sign in');
   const form = h('form', { onsubmit: async e => {
     e.preventDefault(); err.hide(); btn.disabled = true;
-    try { const { user } = await api(join ? '/api/auth/register' : '/api/auth/login', { method: 'POST', body: { username: u.value, displayName: n.value, password: pw.value, turnstile: ts.get() } }); S.me = user; toast(join ? 'Welcome to Darkroom' : 'Signed in'); go(join ? '/upload' : '/'); }
+    try { const { user } = await api(join ? '/api/auth/register' : '/api/auth/login', { method: 'POST', body: { username: u.value, displayName: n.value, password: pw.value, turnstile: ts.get() } }); S.me = user; toast(join ? 'Welcome to Lemi' : 'Signed in'); go(join ? '/upload' : '/'); }
     catch (x) { err.show(x.message); ts.reset(); } finally { btn.disabled = false; }
   } }, err.el, field('Username', u, join ? '3–24 characters: letters, numbers, underscores.' : null), join ? field('Name shown on your photos', n) : null, field('Password', pw, join ? 'At least 10 characters. A short sentence works well.' : null), tsBox, btn);
-  return h('div', { class: 'wrap' }, h('div', { class: 'formpage' }, h('h1', null, join ? 'Join Darkroom' : 'Welcome back'), h('p', { class: 'lede' }, join ? 'Share your photos with everyone, free to use and always credited to you.' : 'Sign in to upload, like and manage your photos.'), form,
+  return h('div', { class: 'wrap' }, h('div', { class: 'formpage' }, h('h1', null, join ? 'Join Lemi' : 'Welcome back'), h('p', { class: 'lede' }, join ? 'Share your photos with everyone, free to use and always credited to you.' : 'Sign in to upload, like and manage your photos.'), form,
     h('p', { class: 'switch' }, join ? 'Already have an account? ' : 'New here? ', link(join ? '/login' : '/join', null, join ? 'Sign in' : 'Create an account'))));
 }
 
@@ -395,7 +394,7 @@ function uploadPage() {
     h('div', { class: 'row2' }, field('Camera', cam), field('Lens', lens)), h('div', { class: 'row4' }, field('Aperture', ap), field('Shutter', sh), field('ISO', iso), field('Focal', fo)),
     h('p', { class: 'hint', style: { margin: '0 0 12px', fontSize: '13px', color: 'var(--muted)' } }, 'Blank camera fields are filled from your file’s EXIF data. GPS and serial numbers are stripped before storage.'),
     tsBox, prog, btn,
-    h('ul', { class: 'rules' }, h('li', null, 'Only upload photos you took yourself.'), h('li', null, 'By publishing you license it under the ', link('/license', null, 'Darkroom License'), '.'), h('li', null, 'No nudity, violence or hateful content.')));
+    h('ul', { class: 'rules' }, h('li', null, 'Only upload photos you took yourself.'), h('li', null, 'By publishing you license it under the ', link('/license', null, 'Lemi License'), '.'), h('li', null, 'No nudity, violence or hateful content.')));
   return h('div', { class: 'wrap' }, h('div', { class: 'up' }, h('div', null, h('h1', { class: 'page-h' }, 'Submit a photo'), h('p', { class: 'lede' }, S.config.autoApprove ? 'Your photo goes live as soon as it uploads.' : 'A moderator reviews each photo before it goes live.'), drop), h('div', null, form)));
 }
 function settingsPage() {
@@ -430,7 +429,7 @@ function adminPage() {
 }
 function licensePage() {
   return h('div', { class: 'wrap' }, h('div', { class: 'formpage', style: { maxWidth: '680px' } }, h('h1', null, 'License'),
-    h('p', { class: 'lede' }, 'Community photos on Darkroom can be downloaded and used for free, for commercial and non-commercial purposes. Credit is not required but is always appreciated.'),
+    h('p', { class: 'lede' }, 'Community photos on Lemi can be downloaded and used for free, for commercial and non-commercial purposes. Credit is not required but is always appreciated.'),
     h('div', { class: 'panel' }, h('h2', null, 'Not allowed'), h('ul', null, h('li', null, 'Selling unaltered copies, including as prints or on physical products.'), h('li', null, 'Compiling photos to run a similar or competing service.'), h('li', null, 'Implying endorsement by people or brands shown in a photo.'))),
     h('div', { class: 'panel' }, h('h2', null, 'Web picks'), h('p', null, 'Photos under “Web picks” come from Unsplash, Pexels and Pixabay and follow their own licenses. Each one links to its source and photographer.'))));
 }

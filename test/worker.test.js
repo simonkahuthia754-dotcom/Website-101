@@ -60,7 +60,7 @@ test('security headers on pages, API and media', async () => {
 test('CSRF: writes without our header or from another origin are blocked', async () => {
   const env = makeEnv(); const c = client(worker, env);
   const body = { username: 'evil', password: 'a long safe passphrase' };
-  assert.equal((await c.call('POST', '/api/auth/register', { body, headers: { 'x-darkroom': '' } })).status, 403);
+  assert.equal((await c.call('POST', '/api/auth/register', { body, headers: { 'x-lemi': '' } })).status, 403);
   assert.equal((await c.call('POST', '/api/auth/register', { body, headers: { origin: 'https://evil.example' } })).status, 403);
   assert.equal((await c.call('POST', '/api/auth/register', { body, headers: { origin: '', 'sec-fetch-site': 'cross-site' } })).status, 403);
 });
@@ -72,7 +72,7 @@ test('auth: register, cookie flags, login, lockout, logout', async () => {
   assert.equal(r.data.user.username, 'kamau_shoots');
   assert.equal(r.data.user.displayName, 'Kamau', 'bidi override stripped, trimmed');
   const sc = r.headers.get('set-cookie');
-  assert.match(sc, /^__Host-dr_session=/); for (const f of ['HttpOnly', 'Secure', 'SameSite=Strict', 'Path=/']) assert.ok(sc.includes(f), f);
+  assert.match(sc, /^__Host-lemi_session=/); for (const f of ['HttpOnly', 'Secure', 'SameSite=Strict', 'Path=/']) assert.ok(sc.includes(f), f);
   const row = env.DB.raw.prepare('SELECT pw_hash, pw_iter FROM users').get();
   assert.equal(row.pw_iter, 100000); assert.ok(!row.pw_hash.includes('passphrase'));
   const tok = sc.split(';')[0].split('=')[1];
@@ -207,7 +207,7 @@ test('discover: provider data is normalised and unsafe URLs are dropped; keys ne
     const r = await c.call('GET', '/api/discover?q=lake');
     assert.equal(r.status, 200);
     assert.deepEqual(r.data.items.map(i => i.id), ['unsplash:abc', 'pexels:9']);
-    assert.equal(r.data.items[0].sourceUrl, 'https://unsplash.com/photos/abc?utm_source=darkroom&utm_medium=referral');
+    assert.equal(r.data.items[0].sourceUrl, 'https://unsplash.com/photos/abc?utm_source=lemi&utm_medium=referral');
     assert.equal(r.data.items[1].color, '', 'invalid colour dropped');
     assert.ok(!JSON.stringify(r.data).includes('secret'));
     const cfg = await c.call('GET', '/api/config');
