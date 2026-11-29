@@ -1,7 +1,7 @@
 // Lemi — Cloudflare Worker entry. Every request (API, media, static assets) passes through here,
 // so security headers, CSRF checks and error handling are applied uniformly.
 import { json, fail, secure, HttpError, assertSameOrigin, rateLimit, clientIp } from './lib/http.js';
-import { CATEGORIES, text, int } from './lib/validate.js';
+import { CATEGORIES, text, int, safeUrl } from './lib/validate.js';
 import * as account from './routes/account.js';
 import * as photos from './routes/photos.js';
 import * as admin from './routes/admin.js';
@@ -45,6 +45,23 @@ on('POST', '/api/discover/unsplash/:id/download', async (req, env, { id }) => {
   const url = await unsplashDownload(env, id);
   if (!url) fail(404, 'not_found', 'Download link unavailable.');
   return json({ url });
+});
+
+// Download proxy for web picks: streams an image from an allow-listed photo CDN with an attachment header,
+// so the browser saves a real file. Only those hosts, no redirects, images only, size-capped.
+const DL_HOSTS = ['images.unsplash.com', 'images.pexels.com', 'cdn.pixabay.com', 'pixabay.com'];
+const DL_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/avif': 'avif' };
+on('GET', '/api/dl', async (req, env) => {
+  await rateLimit(env, 'RL_READ', 'dl:' + clientIp(req));
+  const s = new URL(req.url).searchParams, url = safeUrl(s.get('u') || '', DL_HOSTS);
+  if (!url) fail(400, 'invalid', 'That download link isn’t allowed.');
+  const r = await fetch(url, { redirect: 'manual', headers: { 'user-agent': 'Lemi/1.0' } }).catch(() => null);
+  const type = (r?.headers.get('content-type') || '').split(';')[0].trim();
+  if (!r || r.status !== 200 || !DL_TYPES[type]) fail(502, 'upstream', 'Couldn’t fetch that photo. Try again.');
+  const len = +r.headers.get('content-length') || 0;
+  if (len > 80e6) fail(413, 'too_large', 'That file is too large.');
+  const name = (s.get('n') || 'photo').replace(/[^\w-]/g, '').slice(0, 90) || 'photo';
+  return secure(new Response(r.body, { headers: { 'content-type': type, 'content-disposition': `attachment; filename="${name}.${DL_TYPES[type]}"`, 'cache-control': 'private, no-store', ...(len ? { 'content-length': String(len) } : {}) } }), 'media');
 });
 
 on('GET', '/api/admin/queue', admin.queue);

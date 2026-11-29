@@ -8,6 +8,7 @@ No build step and no frameworks: vanilla JS front end, a single Worker back end,
 
 - Masonry gallery with infinite scroll, categories, Latest / Popular, and a cover photo from the image APIs
 - Search across community uploads (titles, places, cameras, photographers, tags) and the three free APIs at once
+- Long-press (or right-click) any photo for a download sheet with three sizes: Small, Medium, Original. Web picks download through a locked-down proxy so you get a real file
 - Photo pages with an exposure-data strip (camera, lens, focal length, aperture, shutter, ISO), likes, downloads, share links and reports
 - Uploads with drag & drop and a progress bar. The browser makes a 2048px preview and 640px thumbnail; blank camera fields are filled from the file's EXIF
 - Accounts, profiles, settings (name, bio, password, delete account)
@@ -30,7 +31,7 @@ No build step and no frameworks: vanilla JS front end, a single Worker back end,
 | Headers | HSTS (2 years, preload), X-Frame-Options DENY, Referrer-Policy, Permissions-Policy, COOP, CORP |
 | Errors | Generic messages to clients; details only in Cloudflare logs |
 
-Run `npm test` to see it all exercised: 14 end-to-end tests covering XSS payloads, SQL-injection strings, CSRF, lockout, rate limits, disguised files, metadata stripping, permissions and provider URL sanitising.
+Run `npm test` to see it all exercised: 15 end-to-end tests covering XSS payloads, SQL-injection strings, CSRF, lockout, rate limits, disguised files, metadata stripping, permissions and provider URL sanitising.
 
 ## Deploy from your phone (GitHub Actions)
 

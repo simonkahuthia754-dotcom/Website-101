@@ -14,7 +14,7 @@ function item(source, o) {
   const h = H[source];
   const r = {
     id: `${source}:${String(o.id).replace(/[^\w-]/g, '').slice(0, 40)}`, source,
-    thumb: safeUrl(o.thumb, h.img), display: safeUrl(o.display, h.img),
+    thumb: safeUrl(o.thumb, h.img), display: safeUrl(o.display, h.img), full: safeUrl(o.full, h.img),
     width: Math.max(1, +o.width || 1), height: Math.max(1, +o.height || 1),
     color: hexColor(o.color), alt: clean(o.alt, 200),
     author: clean(o.author, 60) || 'Unknown', authorUrl: safeUrl(o.authorUrl, h.page), sourceUrl: safeUrl(o.sourceUrl, h.page),
@@ -30,7 +30,7 @@ const unsplash = {
     : `https://api.unsplash.com/photos?page=${page}&per_page=${per}&order_by=popular`,
   headers: env => ({ authorization: `Client-ID ${env.UNSPLASH_ACCESS_KEY}`, 'accept-version': 'v1' }),
   map: d => (Array.isArray(d) ? d : d.results || []).map(p => item('unsplash', {
-    id: p.id, thumb: p.urls?.small, display: p.urls?.regular, width: p.width, height: p.height, color: p.color,
+    id: p.id, thumb: p.urls?.small, display: p.urls?.regular, full: p.urls?.full, width: p.width, height: p.height, color: p.color,
     alt: p.alt_description || p.description, author: p.user?.name,
     authorUrl: p.user?.links?.html && add(p.user.links.html, UTM), sourceUrl: p.links?.html && add(p.links.html, UTM),
   })),
@@ -42,7 +42,7 @@ const pexels = {
     : `https://api.pexels.com/v1/curated?page=${page}&per_page=${per}`,
   headers: env => ({ authorization: env.PEXELS_API_KEY }),
   map: d => (d.photos || []).map(p => item('pexels', {
-    id: p.id, thumb: p.src?.medium, display: p.src?.large2x, width: p.width, height: p.height, color: p.avg_color,
+    id: p.id, thumb: p.src?.medium, display: p.src?.large2x, full: p.src?.original, width: p.width, height: p.height, color: p.avg_color,
     alt: p.alt, author: p.photographer, authorUrl: p.photographer_url, sourceUrl: p.url,
   })),
 };
@@ -51,7 +51,7 @@ const pixabay = {
   url: (q, page, per, orient, env) => `https://pixabay.com/api/?key=${encodeURIComponent(env.PIXABAY_API_KEY)}&image_type=photo&safesearch=true&page=${page}&per_page=${Math.max(3, per)}${q ? '&q=' + encodeURIComponent(q.slice(0, 100)) : '&editors_choice=true'}${orient === 'landscape' ? '&orientation=horizontal' : orient === 'portrait' ? '&orientation=vertical' : ''}`,
   headers: () => ({}),
   map: d => (d.hits || []).map(p => item('pixabay', {
-    id: p.id, thumb: p.webformatURL, display: p.largeImageURL, width: p.imageWidth, height: p.imageHeight,
+    id: p.id, thumb: p.webformatURL, display: p.largeImageURL, full: p.largeImageURL, width: p.imageWidth, height: p.imageHeight,
     alt: p.tags, author: p.user, authorUrl: p.user && p.user_id ? `https://pixabay.com/users/${encodeURIComponent(p.user)}-${+p.user_id}/` : null, sourceUrl: p.pageURL,
   })),
 };

@@ -225,3 +225,26 @@ test('oversized JSON and wrong content types are refused', async () => {
   assert.equal((await c.call('PUT', '/api/photos')).status, 405);
   assert.equal((await c.call('GET', '/api/nope')).status, 404);
 });
+
+test('download proxy: only allow-listed photo CDNs, images only, no redirects, safe filename', async () => {
+  const env = makeEnv(); const c = client(worker, env);
+  const real = globalThis.fetch; const seen = [];
+  globalThis.fetch = async (url, opt) => {
+    seen.push(String(url)); assert.equal(opt.redirect, 'manual');
+    if (String(url).includes('html')) return new Response('<script>alert(1)</script>', { headers: { 'content-type': 'text/html' } });
+    if (String(url).includes('moved')) return new Response(null, { status: 302, headers: { location: 'http://169.254.169.254/' } });
+    return new Response(fx('display.jpg'), { headers: { 'content-type': 'image/jpeg', 'content-length': String(fx('display.jpg').length) } });
+  };
+  try {
+    for (const u of ['https://evil.example/x.jpg', 'http://images.unsplash.com/x', 'javascript:alert(1)', 'https://images.unsplash.com.evil.example/x', 'https://user:pw@images.pexels.com/x', 'https://169.254.169.254/latest'])
+      assert.equal((await c.call('GET', '/api/dl?u=' + encodeURIComponent(u))).status, 400, u);
+    assert.equal(seen.length, 0, 'never fetched a disallowed host');
+    assert.equal((await c.call('GET', '/api/dl?u=' + encodeURIComponent('https://images.pexels.com/html'))).status, 502);
+    assert.equal((await c.call('GET', '/api/dl?u=' + encodeURIComponent('https://images.pexels.com/moved'))).status, 502);
+    const ok = await c.call('GET', '/api/dl?u=' + encodeURIComponent('https://images.unsplash.com/photo-1?w=640') + '&n=' + encodeURIComponent('My "lake"/../x<script>'), { raw: true });
+    assert.equal(ok.status, 200);
+    assert.equal(ok.headers.get('content-type'), 'image/jpeg');
+    assert.equal(ok.headers.get('content-disposition'), 'attachment; filename="Mylakexscript.jpg"');
+    assert.match(ok.headers.get('content-security-policy'), /sandbox/);
+  } finally { globalThis.fetch = real; }
+});

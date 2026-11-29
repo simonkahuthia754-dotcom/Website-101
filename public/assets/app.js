@@ -31,7 +31,7 @@ const ICONS = {
   moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   flag: 'M5 21V4M5 4h11l-2 4 2 4H5', ext: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
-  menu: 'M4 6h16M4 12h16M4 18h16', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  menu: 'M4 6h16M4 12h16M4 18h16', plus: 'M12 5v14M5 12h14', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
   gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
 };
 function icon(name, size = 18, fill = false) {
@@ -102,7 +102,7 @@ const ROUTES = [
 ];
 function render() {
   cleanup.forEach(f => f()); cleanup = [];
-  closeLightbox();
+  closeLightbox(); closeSheet();
   const p = new URL(path, 'https://x').pathname;
   let view; for (const [re, fn] of ROUTES) { const m = p.match(re); if (m) { view = fn(m); break; } }
   app.replaceChildren(header(), h('main', { id: 'main' }, view || notFound()), footer());
@@ -119,8 +119,7 @@ function header() {
   const themeBtn = h('button', { class: 'btn bare icon', 'aria-label': 'Toggle dark mode', title: 'Light / dark', onclick: () => { setTheme(isDark() ? 'light' : 'dark'); themeBtn.replaceChildren(icon(isDark() ? 'sun' : 'moon')); } }, icon(isDark() ? 'sun' : 'moon'));
   const menuBtn = h('button', { class: 'btn bare icon', 'aria-label': 'Open menu', 'aria-expanded': 'false', 'aria-controls': 'drawer', onclick: () => openDrawer() }, icon('menu', 22));
   return h('header', { class: 'hd' }, h('div', { class: 'wrap' },
-    h('div', { class: 'hl' }, menuBtn, themeBtn, link('/', { class: 'logo', 'aria-label': 'Lemi home' }, 'Lemi')),
-    link(S.me ? '/upload' : '/join', { class: 'btn amber', 'aria-label': 'Submit a photo' }, icon('up'), h('span', { class: 't' }, 'Submit'))));
+    h('div', { class: 'hl' }, menuBtn, themeBtn, link('/', { class: 'logo', 'aria-label': 'Lemi home' }, 'Lemi'))));
   function openDrawer() {
     const close = () => { scrim.remove(); document.body.style.overflow = ''; removeEventListener('keydown', key); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.focus(); };
     const key = e => e.key === 'Escape' && close();
@@ -129,10 +128,11 @@ function header() {
     const panel = h('aside', { class: 'drawer', id: 'drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu' },
       h('div', { class: 'dh' }, h('span', { class: 'logo' }, 'Lemi'), h('button', { class: 'btn bare icon', 'aria-label': 'Close menu', onclick: close }, icon('x'))),
       searchBox(false, path.startsWith('/s') ? qp('q') : ''),
+      link(S.me ? '/upload' : '/join', { class: 'btn amber dsub', onclick: close }, icon('up', 18), 'Submit a photo'),
       S.me ? h('div', { class: 'du' }, avatar(S.me.displayName), h('div', null, h('b', { text: S.me.displayName }), h('small', { text: '@' + S.me.username }))) : null,
       h('div', { class: 'dg' }, h('div', { class: 'eyebrow' }, 'Account'),
-        ...(S.me ? [nav('/u/' + S.me.username, 'Profile', 'user'), nav('/upload', 'Submit a photo', 'up'), nav('/settings', 'Settings', 'gear'), S.me.role === 'admin' ? nav('/admin', 'Moderation', 'flag') : null, out]
-          : [nav('/login', 'Sign in', 'user'), nav('/join', 'Create account', 'up')])),
+        ...(S.me ? [nav('/u/' + S.me.username, 'Profile', 'user'), nav('/settings', 'Settings', 'gear'), S.me.role === 'admin' ? nav('/admin', 'Moderation', 'flag') : null, out]
+          : [nav('/login', 'Sign in', 'user'), nav('/join', 'Create account', 'plus')])),
       h('div', { class: 'dg' }, h('div', { class: 'eyebrow' }, 'Browse'), nav('/', 'Home'), ...S.config.categories.map(c => nav('/c/' + c, c[0].toUpperCase() + c.slice(1)))),
       h('div', { class: 'dg' }, nav('/license', 'License')));
     const scrim = h('div', { class: 'scrim', onclick: e => { if (e.target === scrim) close(); } }, panel);
@@ -150,7 +150,7 @@ function notFound() { return h('div', { class: 'wrap empty' }, h('h3', null, 'No
 /* ---------- Items & grid ---------- */
 // Normalise community photos and web picks into one card model.
 const fromCommunity = p => ({ key: 'c:' + p.id, kind: 'community', thumb: p.thumb, display: p.display, w: p.width, h: p.height, color: p.color, alt: p.title, author: p.user.displayName, username: p.user.username, href: '/p/' + p.id, status: p.status, id: p.id, liked: p.liked, original: p.original });
-const fromWeb = x => ({ key: x.id, kind: 'web', source: x.source, thumb: x.thumb, display: x.display, w: x.width, h: x.height, color: x.color, alt: x.alt || 'Photo', author: x.author, authorUrl: x.authorUrl, sourceUrl: x.sourceUrl, rawId: x.id.split(':')[1] });
+const fromWeb = x => ({ key: x.id, kind: 'web', source: x.source, thumb: x.thumb, display: x.display, w: x.width, h: x.height, color: x.color, alt: x.alt || 'Photo', author: x.author, authorUrl: x.authorUrl, sourceUrl: x.sourceUrl, full: x.full, rawId: x.id.split(':')[1] });
 
 function grid() {
   const el = h('div', { class: 'grid' }), items = [];
@@ -168,10 +168,18 @@ function grid() {
     const tr = h('div', { class: 'tr' });
     if (it.status && it.status !== 'approved') tr.append(h('span', { class: 'badge ' + it.status }, it.status === 'pending' ? 'In review' : 'Rejected'));
     if (it.kind === 'community') tr.append(h('button', { class: 'pill', 'aria-label': 'Like', 'aria-pressed': String(!!it.liked), onclick: e => { e.stopPropagation(); like(it, e.currentTarget); } }, icon('heart', 16, true)));
-    tr.append(h('button', { class: 'pill', 'aria-label': 'Download', onclick: e => { e.stopPropagation(); download(it); } }, icon('down', 16)));
+    tr.append(h('button', { class: 'pill', 'aria-label': 'Download', onclick: e => { e.stopPropagation(); openSheet(it); } }, icon('down', 16)));
     const ov = h('div', { class: 'ov' }, tr, h('div', { class: 'bl' }, h('span', { class: 'by' }, avatar(it.author), h('span', { text: it.author })), h('span', { class: 'src' }, SRC[it.source || 'community'])));
     const open = () => (it.kind === 'community' ? go(it.href) : openLightbox(items.filter(x => x.kind === 'web'), items.filter(x => x.kind === 'web').indexOf(it)));
-    return h('div', { class: 'card', role: 'link', tabindex: 0, 'aria-label': `${it.alt} by ${it.author}`, onclick: open, onkeydown: e => { if (e.key === 'Enter') open(); } }, ph, ov);
+    // Long-press (touch) or right-click (mouse) opens the download sheet.
+    let lp, fired = false, sx = 0, sy = 0;
+    const cancel = () => clearTimeout(lp);
+    return h('div', { class: 'card', role: 'link', tabindex: 0, 'aria-label': `${it.alt} by ${it.author}. Long-press to download.`,
+      onpointerdown: e => { if (e.button > 0) return; fired = false; sx = e.clientX; sy = e.clientY; lp = setTimeout(() => { fired = true; navigator.vibrate?.(12); openSheet(it); }, 480); },
+      onpointermove: e => { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel(); }, onpointerup: cancel, onpointerleave: cancel, onpointercancel: cancel,
+      oncontextmenu: e => { e.preventDefault(); cancel(); if (!fired) { fired = true; openSheet(it); } },
+      onclick: e => { if (fired) { fired = false; e.preventDefault(); return; } open(); },
+      onkeydown: e => { if (e.key === 'Enter') open(); if (e.key === 'd' || e.key === 'D') openSheet(it); } }, ph, ov);
   }
 }
 function feed(g, loader) {
@@ -193,13 +201,48 @@ async function like(it, btn) {
   try { const r = await api(`/api/photos/${it.id}/like`, { method: 'POST' }); it.liked = r.liked; btn?.setAttribute('aria-pressed', String(r.liked)); toast(r.liked ? 'Added to your likes' : 'Like removed'); return r; }
   catch (e) { toast(e.message); }
 }
-async function download(it) {
-  if (DEMO) return toast('Downloads work on the deployed site.');
-  if (it.kind === 'community') { const a = h('a', { href: it.original + '?dl=1', download: '' }); document.body.append(a); a.click(); a.remove(); return; }
-  if (it.source === 'unsplash') { // Unsplash requires triggering its download endpoint
-    try { const { url } = await api(`/api/discover/unsplash/${encodeURIComponent(it.rawId)}/download`, { method: 'POST' }); const s = safeHref(url) || safeImg(url); if (s) window.open(s, '_blank', 'noopener'); return; } catch (e) { return toast(e.message); }
-  }
-  const s = safeHref(it.sourceUrl); if (s) window.open(s, '_blank', 'noopener'); else toast('Download isn’t available for this photo.');
+/* ---------- Download sheet: three sizes ---------- */
+function sizes(it) {
+  const L = Math.max(it.w, it.h) || 1, dim = e => { const k = Math.min(1, e / L); return `${Math.round(it.w * k)} × ${Math.round(it.h * k)}`; };
+  const orig = `${it.w} × ${it.h}`;
+  if (it.kind === 'community') return [['small', 'Small', dim(640), 'Web, chats, previews'], ['medium', 'Medium', dim(2048), 'Wallpapers, social posts'], ['original', 'Original', orig, 'Print and full detail']];
+  if (it.source === 'pixabay') return [['small', 'Small', dim(640), 'Web, chats, previews'], ['medium', 'Large', dim(1280), 'Wallpapers, social posts'], ['original', 'Original', 'On Pixabay', 'Full size from the source']];
+  return [['small', 'Small', dim(640), 'Web, chats, previews'], ['medium', 'Medium', dim(1920), 'Wallpapers, social posts'], ['original', 'Original', orig, 'Print and full detail']];
+}
+let sheetEl = null, sheetKey = null;
+function closeSheet() { if (!sheetEl) return; sheetEl.remove(); sheetEl = null; removeEventListener('keydown', sheetKey); if (!lbEl) document.body.style.overflow = ''; }
+function openSheet(it) {
+  closeSheet();
+  const opts = sizes(it).map(([q, label, d, use], i) => h('button', { class: 'sh-opt' + (i === 1 ? ' rec' : ''), onclick: async e => { const b = e.currentTarget; b.disabled = true; try { await dl(it, q); closeSheet(); } finally { b.disabled = false; } } },
+    h('span', null, h('b', null, label, i === 1 ? h('em', null, 'Recommended') : null), h('small', { text: `${d} · ${use}` })), icon('down', 18)));
+  const sheet = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Download options' },
+    h('div', { class: 'grab', 'aria-hidden': 'true' }),
+    h('div', { class: 'sh-head' }, h('img', { src: safeImg(it.thumb), alt: '', referrerpolicy: 'no-referrer' }), h('div', { style: { minWidth: 0 } }, h('b', { text: it.alt }), h('small', { text: `by ${it.author}${it.source ? ' · ' + SRC[it.source] : ''}` }))),
+    opts, h('button', { class: 'btn bare sh-cancel', onclick: closeSheet }, 'Cancel'));
+  sheetEl = h('div', { class: 'sheet-scrim', onclick: e => { if (e.target === sheetEl) closeSheet(); } }, sheet);
+  sheetKey = e => e.key === 'Escape' && closeSheet();
+  addEventListener('keydown', sheetKey); document.body.style.overflow = 'hidden'; document.body.append(sheetEl);
+  opts[1].focus();
+}
+const fileName = it => (it.alt || 'photo').normalize('NFKD').replace(/[^\w -]/g, '').trim().replace(/\s+/g, '-').slice(0, 50) || 'photo';
+function save(href) { const a = h('a', { href, download: '' }); document.body.append(a); a.click(); a.remove(); toast('Download started'); }
+async function dl(it, q) {
+  if (DEMO) return toast('Downloads work on the live site.');
+  if (it.kind === 'community') return save(`/media/${{ small: 't', medium: 'd', original: 'o' }[q]}/${it.id}?dl=1`);
+  let url;
+  try {
+    if (it.source === 'unsplash') { // Unsplash requires its download endpoint to be hit for every download
+      url = (await api(`/api/discover/unsplash/${encodeURIComponent(it.rawId)}/download`, { method: 'POST' })).url;
+      if (q !== 'original') { const u = new URL(url); u.searchParams.set('w', q === 'small' ? '640' : '1920'); u.searchParams.set('fm', 'jpg'); u.searchParams.set('q', '85'); url = u.href; }
+    } else if (it.source === 'pexels') {
+      const u = new URL(it.full || it.display); if (q !== 'original') { u.searchParams.set('auto', 'compress'); u.searchParams.set('cs', 'tinysrgb'); u.searchParams.set('w', q === 'small' ? '640' : '1920'); } url = u.href;
+    } else if (it.source === 'pixabay') {
+      if (q === 'original') { const s = safeHref(it.sourceUrl); if (s) window.open(s, '_blank', 'noopener'); return; }
+      url = q === 'small' ? it.thumb : it.full || it.display;
+    }
+  } catch (e) { return toast(e.message); }
+  if (!url || !safeImg(url)) return toast('Download isn’t available for this photo.');
+  save(`/api/dl?u=${encodeURIComponent(url)}&n=${encodeURIComponent(`${fileName(it)}-${it.source}-${q}`)}`);
 }
 
 /* ---------- Lightbox for web picks ---------- */
@@ -214,7 +257,7 @@ function openLightbox(list, i) {
       h('div', { class: 'by' }, avatar(it.author), h('div', null, h('b', null, extLink(it.authorUrl, it.author)), h('small', null, 'on ', extLink(it.sourceUrl, src)))),
       h('div', { class: 'acts' },
         it.sourceUrl ? extLink(it.sourceUrl, h('span', { class: 'btn' }, icon('ext', 16), `View on ${src}`)) : null,
-        h('button', { class: 'btn amber', onclick: () => download(it) }, icon('down', 16), 'Download'),
+        h('button', { class: 'btn amber', onclick: () => openSheet(it) }, icon('down', 16), 'Download'),
         h('button', { class: 'btn icon', 'aria-label': 'Close', onclick: closeLightbox }, icon('x')))),
     h('div', { class: 'lb-stage', onclick: e => { if (e.target === e.currentTarget) closeLightbox(); } }, img,
       i > 0 ? h('button', { class: 'lb-nav p', 'aria-label': 'Previous photo', onclick: () => openLightbox(list, i - 1) }, icon('l')) : null,
@@ -297,7 +340,7 @@ function photoPage(id) {
       h('div', { class: 'pp-top' }, link('/u/' + p.user.username, { class: 'by' }, avatar(p.user.displayName), h('div', null, h('b', { text: p.user.displayName }), h('small', { text: '@' + p.user.username }))),
         h('div', { class: 'acts' }, p.status && p.status !== 'approved' ? h('span', { class: 'badge ' + p.status }, p.status === 'pending' ? 'In review' : 'Rejected') : null, likeBtn, share,
           S.me && !p.canDelete ? h('button', { class: 'btn icon', 'aria-label': 'Report photo', title: 'Report', onclick: () => (reportBox.hidden = !reportBox.hidden) }, icon('flag', 16)) : null, del,
-          h('button', { class: 'btn amber', onclick: () => download(it) }, icon('down', 16), 'Download free'))),
+          h('button', { class: 'btn amber', onclick: () => openSheet(it) }, icon('down', 16), 'Download free'))),
       h('div', { class: 'stage', style: { background: /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : 'var(--sunk)' } }, img), reportBox,
       h('div', { class: 'pp-meta' },
         h('div', null, h('h1', { text: p.title }), p.description ? h('p', { class: 'desc', text: p.description }) : null,
