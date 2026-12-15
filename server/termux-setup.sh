@@ -15,5 +15,7 @@ case "${1:-setup}" in
     nginx
     echo "Lemi up: http://localhost:8080  (HTTPS for others: bash server/termux-setup.sh tunnel)" ;;
   tunnel) exec cloudflared tunnel --url http://localhost:8080 ;;
+  admin) [ -n "$2" ] || { echo "usage: bash server/termux-setup.sh admin <username>"; exit 1; }
+    node --experimental-sqlite --no-warnings -e "const{DatabaseSync}=require('node:sqlite');const d=new DatabaseSync(process.env.HOME+'/lemi-data/lemi.db');const r=d.prepare('UPDATE users SET role=\\'admin\\' WHERE username=?').run(process.argv[1]);console.log(r.changes?'Done: '+process.argv[1]+' is now admin':'No such user')" "$2" ;;
   stop) pkill -f server/node.js; nginx -s stop ;;
 esac

@@ -72,7 +72,7 @@ bash server/termux-setup.sh start     # http://localhost:8080
 bash server/termux-setup.sh tunnel    # free public HTTPS link for other people
 ```
 
-Logins need HTTPS (secure cookies), so use `localhost` on the phone or the tunnel link; plain `http://192.168.x.x` will not hold a login. Data lives in `~/lemi-data`. Back it up and keep `~/.lemi.env` (the pepper) safe. Photo API keys: add `export UNSPLASH_ACCESS_KEY=...` lines to `~/.lemi.env`. To keep photos in Backblaze instead of on the phone, add `export B2_KEY_ID=... B2_APP_KEY=... B2_BUCKET=... B2_ENDPOINT=...` there too.
+Logins need HTTPS (secure cookies), so use `localhost` on the phone or the tunnel link; plain `http://192.168.x.x` will not hold a login. Data lives in `~/lemi-data`. Back it up and keep `~/.lemi.env` (the pepper) safe. Photo API keys: add `export UNSPLASH_ACCESS_KEY=...` lines to `~/.lemi.env`. **Make yourself admin** (new uploads wait for approval until you do): sign up on the site, then `bash server/termux-setup.sh admin yourusername`; approve photos from ☰ → Moderation. Or add `export AUTO_APPROVE=true` to `~/.lemi.env` to publish instantly. To keep photos in Backblaze instead of on the phone, add `export B2_KEY_ID=... B2_APP_KEY=... B2_BUCKET=... B2_ENDPOINT=...` there too.
 
 ## Local development (laptop or Termux)
 
