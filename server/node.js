@@ -32,7 +32,7 @@ const BUCKET = {
 // Workers have a built-in edge cache; Node doesn't, so provide a small in-memory one (honours max-age, capped at 500 entries).
 const cmem = new Map();
 globalThis.caches = { default: {
-  match: async rq => { const e = cmem.get(rq.url); if (!e || e.exp < Date.now()) { cmem.delete(rq.url); return undefined; } return new Response(e.body, { headers: e.headers }); },
+  match: async rq => { const e = cmem.get(rq.url); if (!e || e.exp <= Date.now()) { cmem.delete(rq.url); return undefined; } return new Response(e.body, { headers: e.headers }); },
   put: async (rq, rs) => { const ttl = +(rs.headers.get('cache-control')?.match(/max-age=(\d+)/)?.[1] || 0); if (cmem.size > 500) cmem.delete(cmem.keys().next().value); cmem.set(rq.url, { body: await rs.text(), headers: { 'content-type': rs.headers.get('content-type') || 'application/json' }, exp: Date.now() + ttl * 1000 }); },
 } };
 

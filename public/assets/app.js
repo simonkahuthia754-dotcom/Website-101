@@ -128,12 +128,11 @@ function header() {
     const out = h('button', { class: 'di', onclick: async () => { close(); await api('/api/auth/logout', { method: 'POST' }).catch(() => {}); S.me = null; toast('Signed out'); go('/'); } }, h('span', null, 'Sign out'));
     const panel = h('aside', { class: 'drawer', id: 'drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu' },
       h('div', { class: 'dh' }, h('span', { class: 'logo' }, 'Lemi'), h('button', { class: 'btn bare icon', 'aria-label': 'Close menu', onclick: close }, icon('x'))),
-      searchBox(false, path.startsWith('/s') ? qp('q') : ''),
+      S.me ? link('/u/' + S.me.username, { class: 'du', onclick: close }, avatar(S.me.displayName), h('div', null, h('b', { text: S.me.displayName }), h('small', { text: '@' + S.me.username })))
+        : link('/login', { class: 'du', onclick: close }, icon('user', 22), h('div', null, h('b', null, 'Sign in'), h('small', null, 'or create an account'))),
       link(S.me ? '/upload' : '/join', { class: 'btn amber dsub', onclick: close }, icon('up', 18), 'Submit a photo'),
-      S.me ? h('div', { class: 'du' }, avatar(S.me.displayName), h('div', null, h('b', { text: S.me.displayName }), h('small', { text: '@' + S.me.username }))) : null,
-      h('div', { class: 'dg' }, h('div', { class: 'eyebrow' }, 'Account'),
-        ...(S.me ? [nav('/u/' + S.me.username, 'Profile', 'user'), nav('/settings', 'Settings', 'gear'), S.me.role === 'admin' ? nav('/admin', 'Moderation', 'flag') : null, out]
-          : [nav('/login', 'Sign in', 'user'), nav('/join', 'Create account', 'plus')])),
+      searchBox(false, path.startsWith('/s') ? qp('q') : ''),
+      S.me ? h('div', { class: 'dg' }, h('div', { class: 'eyebrow' }, 'Account'), nav('/settings', 'Settings', 'gear'), S.me.role === 'admin' ? nav('/admin', 'Moderation', 'flag') : null, out) : null,
       h('div', { class: 'dg' }, h('div', { class: 'eyebrow' }, 'Browse'), nav('/', 'Home'), h('div', { class: 'dcats' }, S.config.categories.map(c => link('/c/' + c, { class: 'chip', onclick: close }, catLabel(c))))),
       h('div', { class: 'dg' }, nav('/license', 'License')));
     const scrim = h('div', { class: 'scrim', onclick: e => { if (e.target === scrim) close(); } }, panel);
