@@ -51,7 +51,7 @@ const pixabay = {
   url: (q, page, per, orient, env) => `https://pixabay.com/api/?key=${encodeURIComponent(env.PIXABAY_API_KEY)}&image_type=photo&safesearch=true&page=${page}&per_page=${Math.max(3, per)}${q ? '&q=' + encodeURIComponent(q.slice(0, 100)) : '&editors_choice=true'}${orient === 'landscape' ? '&orientation=horizontal' : orient === 'portrait' ? '&orientation=vertical' : ''}`,
   headers: () => ({}),
   map: d => (d.hits || []).map(p => item('pixabay', {
-    id: p.id, thumb: p.webformatURL, display: p.largeImageURL, full: p.largeImageURL, width: p.imageWidth, height: p.imageHeight,
+    id: p.id, thumb: String(p.webformatURL || '').replace('_640.', '_340.'), display: String(p.webformatURL || '').replace('_640.', '_960.'), full: p.largeImageURL, width: p.imageWidth, height: p.imageHeight,
     alt: p.tags, author: p.user, authorUrl: p.user && p.user_id ? `https://pixabay.com/users/${encodeURIComponent(p.user)}-${+p.user_id}/` : null, sourceUrl: p.pageURL,
   })),
 };
