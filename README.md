@@ -60,6 +60,19 @@ Every push to `main` runs the tests, applies database migrations and deploys. Yo
 - **Custom domain:** Workers → lemi → Settings → Domains & Routes. Then in that zone turn on *Always Use HTTPS*, *Bot Fight Mode*, the *WAF managed ruleset*, and submit the domain to [hstspreload.org](https://hstspreload.org).
 - **Auto-approve uploads:** set `AUTO_APPROVE` to `"true"` in `wrangler.jsonc` (default: a moderator approves each photo).
 
+## Host it yourself (Termux + nginx)
+
+Instead of Cloudflare you can run Lemi on a phone. `server/node.js` runs the same Worker on Node (SQLite file for the database, a folder for photos) and nginx sits in front.
+
+```bash
+pkg install -y git && git clone https://github.com/simonkahuthia754-dotcom/Website-101 && cd Website-101
+bash server/termux-setup.sh setup     # installs nodejs, nginx, cloudflared; makes your password pepper
+bash server/termux-setup.sh start     # http://localhost:8080
+bash server/termux-setup.sh tunnel    # free public HTTPS link for other people
+```
+
+Logins need HTTPS (secure cookies), so use `localhost` on the phone or the tunnel link; plain `http://192.168.x.x` will not hold a login. Data lives in `~/lemi-data`. Back it up and keep `~/.lemi.env` (the pepper) safe. Photo API keys: add `export UNSPLASH_ACCESS_KEY=...` lines to `~/.lemi.env`.
+
 ## Local development (laptop or Termux)
 
 ```bash
