@@ -28,6 +28,14 @@ const BUCKET = {
   delete: async ks => { for (const k of [].concat(ks)) rmSync(kp(k), { force: true }); },
 };
 
+
+// Workers have a built-in edge cache; Node doesn't, so provide a small in-memory one (honours max-age, capped at 500 entries).
+const cmem = new Map();
+globalThis.caches = { default: {
+  match: async rq => { const e = cmem.get(rq.url); if (!e || e.exp < Date.now()) { cmem.delete(rq.url); return undefined; } return new Response(e.body, { headers: e.headers }); },
+  put: async (rq, rs) => { const ttl = +(rs.headers.get('cache-control')?.match(/max-age=(\d+)/)?.[1] || 0); if (cmem.size > 500) cmem.delete(cmem.keys().next().value); cmem.set(rq.url, { body: await rs.text(), headers: { 'content-type': rs.headers.get('content-type') || 'application/json' }, exp: Date.now() + ttl * 1000 }); },
+} };
+
 const hits = new Map(); // simple fixed-window limiter: [limit, windowMs] per binding
 setInterval(() => hits.clear(), 60000).unref();
 const lim = max => ({ limit: async ({ key }) => { const n = (hits.get(key) || 0) + 1; hits.set(key, n); return { success: n <= max }; } });
