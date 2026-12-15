@@ -13,7 +13,6 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "lemi", "database_id": "fb8e9629-99fd-49cb-b25e-961a35e83a83", "migrations_dir": "migrations" }
   ],
-  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "lemi-photos" }],
 
   // Edge rate limits (period must be 10 or 60 seconds). namespace_id is any unique number per account.
   "ratelimits": [

@@ -248,3 +248,21 @@ test('download proxy: only allow-listed photo CDNs, images only, no redirects, s
     assert.match(ok.headers.get('content-security-policy'), /sandbox/);
   } finally { globalThis.fetch = real; }
 });
+
+test('B2 client: AWS SigV4 test vector and put/get/delete round trip', async () => {
+  const { sign, b2 } = await import('../src/lib/s3.js');
+  const h = await sign({ method: 'GET', host: 'examplebucket.s3.amazonaws.com', path: '/test.txt', headers: { Range: 'bytes=0-9' }, payloadHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', region: 'us-east-1', keyId: 'AKIAIOSFODNN7EXAMPLE', secret: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY', date: new Date('2013-05-24T00:00:00Z') });
+  assert.match(h.authorization, /Signature=f0e8bdb87c964420e857bd35b5d6ed310bd44f0170aba48dd91039c6036bdb41$/);
+  const store = new Map();
+  const f = async (url, o) => { const k = new URL(url).pathname;
+    assert.match(o.headers.authorization, /^AWS4-HMAC-SHA256 Credential=kid\//);
+    if (o.method === 'PUT') { store.set(k, o.body); return new Response(null, { status: 200 }); }
+    if (o.method === 'DELETE') { store.delete(k); return new Response(null, { status: 204 }); }
+    return store.has(k) ? new Response(store.get(k), { headers: { etag: '"x"', 'content-length': String(store.get(k).length) } }) : new Response('', { status: 404 }); };
+  const bk = b2({ B2_ENDPOINT: 's3.us-west-004.backblazeb2.com', B2_BUCKET: 'lemi', B2_KEY_ID: 'kid', B2_APP_KEY: 'sec' }, f);
+  await bk.put('o/a b.jpg', new Uint8Array([1, 2, 3]), { httpMetadata: { contentType: 'image/jpeg' } });
+  assert.deepEqual(store.has('/lemi/o/a%20b.jpg'), true);
+  const g = await bk.get('o/a b.jpg'); assert.equal(g.size, 3);
+  await bk.delete(['o/a b.jpg']); assert.equal(await bk.get('o/a b.jpg'), null);
+  assert.throws(() => b2({ B2_ENDPOINT: 'evil.com', B2_BUCKET: 'x', B2_KEY_ID: 'k', B2_APP_KEY: 's' }));
+});

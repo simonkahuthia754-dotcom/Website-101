@@ -5,6 +5,7 @@ import { CATEGORIES, text, int, safeUrl } from './lib/validate.js';
 import * as account from './routes/account.js';
 import * as photos from './routes/photos.js';
 import * as admin from './routes/admin.js';
+import { b2 } from './lib/s3.js';
 import { search, cover, enabled, unsplashDownload } from './providers.js';
 
 const routes = [];
@@ -92,7 +93,7 @@ async function handle(req, env, ctx) {
 export default {
   async fetch(req, env, ctx) {
     let res;
-    try { res = await handle(req, env, ctx); }
+    try { if (env.B2_KEY_ID) env = { ...env, BUCKET: b2(env) }; res = await handle(req, env, ctx); } // Backblaze B2 if configured, else the R2 binding
     catch (e) {
       if (e instanceof HttpError) res = json({ error: { code: e.code, message: e.message } }, e.status);
       else { console.error('unhandled', e?.stack || e); res = json({ error: { code: 'server', message: 'Something went wrong on our side. Try again.' } }, 500); }

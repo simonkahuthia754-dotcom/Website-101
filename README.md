@@ -1,6 +1,6 @@
 # Lemi (Website-101)
 
-Free, high-resolution photo downloads and a home for photographers. People upload their own work, credit themselves and share their camera settings, and the site also shows free photos from **Unsplash, Pexels and Pixabay**. It runs entirely on Cloudflare: **Workers** (code), **D1** (database), **R2** (image storage), **Turnstile** (bot check) and **Rate Limiting**.
+Free, high-resolution photo downloads and a home for photographers. People upload their own work, credit themselves and share their camera settings, and the site also shows free photos from **Unsplash, Pexels and Pixabay**. It runs entirely on Cloudflare: **Workers** (code), **D1** (database), **Backblaze B2** (image storage), **Turnstile** (bot check) and **Rate Limiting**.
 
 No build step and no frameworks: vanilla JS front end, a single Worker back end, and a test suite that runs the real Worker against a real SQLite database.
 
@@ -38,11 +38,12 @@ Run `npm test` to see it all exercised: 15 end-to-end tests covering XSS payload
 Every push to `main` runs the tests, applies database migrations and deploys. You only need the Cloudflare dashboard and GitHub settings.
 
 1. **Database:** already created. The D1 database `lemi` exists and its ID is in `wrangler.jsonc`. The schema is applied.
-2. **Image storage:** in the Cloudflare dashboard open **R2 → Enable R2** (the free tier includes 10 GB), then **Create bucket** named `lemi-photos`.
+2. **Image storage (Backblaze B2, 10 GB free):** create an account at backblaze.com, then **Buckets → Create a Bucket** (private). Note its **Endpoint** (like `s3.us-west-004.backblazeb2.com`). Then **Application Keys → Add a New Application Key**, limited to that bucket with read and write access. Copy the `keyID` and `applicationKey` (shown once).
 3. **API token:** Cloudflare dashboard → **My Profile → API Tokens → Create Token → "Edit Cloudflare Workers"** template. Add the **D1: Edit** permission. Copy the token.
 4. **GitHub secrets:** repo → **Settings → Secrets and variables → Actions → New repository secret**:
    - `CLOUDFLARE_API_TOKEN`: the token from step 3
    - `CLOUDFLARE_ACCOUNT_ID`: shown on the right of the Cloudflare dashboard home page
+   - `B2_KEY_ID`, `B2_APP_KEY`, `B2_BUCKET` (bucket name), `B2_ENDPOINT` (like `s3.us-west-004.backblazeb2.com`)
    - `PASSWORD_PEPPER`: any long random string (40+ characters). **Set it once and never change it**, or existing passwords stop working
    - Optional image APIs (each one you add switches on "Web picks"):
      - `UNSPLASH_ACCESS_KEY`: [unsplash.com/developers](https://unsplash.com/developers) → New Application → Access Key (demo limit is 50 requests/hour; responses are edge-cached for 30–60 min)
@@ -71,7 +72,7 @@ bash server/termux-setup.sh start     # http://localhost:8080
 bash server/termux-setup.sh tunnel    # free public HTTPS link for other people
 ```
 
-Logins need HTTPS (secure cookies), so use `localhost` on the phone or the tunnel link; plain `http://192.168.x.x` will not hold a login. Data lives in `~/lemi-data`. Back it up and keep `~/.lemi.env` (the pepper) safe. Photo API keys: add `export UNSPLASH_ACCESS_KEY=...` lines to `~/.lemi.env`.
+Logins need HTTPS (secure cookies), so use `localhost` on the phone or the tunnel link; plain `http://192.168.x.x` will not hold a login. Data lives in `~/lemi-data`. Back it up and keep `~/.lemi.env` (the pepper) safe. Photo API keys: add `export UNSPLASH_ACCESS_KEY=...` lines to `~/.lemi.env`. To keep photos in Backblaze instead of on the phone, add `export B2_KEY_ID=... B2_APP_KEY=... B2_BUCKET=... B2_ENDPOINT=...` there too.
 
 ## Local development (laptop or Termux)
 

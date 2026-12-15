@@ -52,9 +52,17 @@ jobs:
             PEXELS_API_KEY
             PIXABAY_API_KEY
             TURNSTILE_SECRET
+            B2_KEY_ID
+            B2_APP_KEY
+            B2_BUCKET
+            B2_ENDPOINT
         env:
           PASSWORD_PEPPER: ${{ secrets.PASSWORD_PEPPER }}
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
+          B2_ENDPOINT: ${{ secrets.B2_ENDPOINT }}
