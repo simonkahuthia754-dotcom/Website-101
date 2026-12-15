@@ -3,7 +3,6 @@ import { DatabaseSync } from 'node:sqlite';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, statSync } from 'node:fs';
 import { join, extname, normalize } from 'node:path';
-import { Readable } from 'node:stream';
 import worker from '../src/index.js';
 
 const ROOT = new URL('..', import.meta.url).pathname, PUB = join(ROOT, 'public');
@@ -50,11 +49,11 @@ createServer(async (rq, rs) => {
     const h = new Headers(), proto = rq.headers['x-forwarded-proto'] || 'http';
     for (const [k, v] of Object.entries(rq.headers)) if (!/^(cf-|x-forwarded-|x-real-ip)/.test(k)) h.set(k, [].concat(v).join(', '));
     h.set('cf-connecting-ip', rq.headers['x-real-ip'] || rq.socket.remoteAddress); // nginx sets x-real-ip; clients can't spoof it
-    const body = ['GET', 'HEAD'].includes(rq.method) ? undefined : Readable.toWeb(rq);
-    const res = await worker.fetch(new Request(`${proto}://${rq.headers.host}${rq.url}`, { method: rq.method, headers: h, body, duplex: 'half', redirect: 'manual' }), env, ctx);
+    let body; if (!['GET', 'HEAD'].includes(rq.method)) { const c = []; for await (const x of rq) c.push(x); body = Buffer.concat(c); }
+    const res = await worker.fetch(new Request(`${proto}://${rq.headers.host}${rq.url}`, { method: rq.method, headers: h, body/* buffered */, redirect: 'manual' }), env, ctx);
     const out = {}; res.headers.forEach((v, k) => { if (k !== 'set-cookie') out[k] = v; });
     const sc = res.headers.getSetCookie?.(); if (sc?.length) out['set-cookie'] = sc;
-    rs.writeHead(res.status, out); rs.end(Buffer.from(await res.arrayBuffer()));
+    rs.writeHead(res.status, out); rs.end(Buffer.from(await res.arrayBuffer())); if (res.status >= 400) console.log(rq.method, rq.url, res.status);
   } catch (e) { console.error(e); rs.writeHead(500).end('error'); }
 }).listen(PORT, '127.0.0.1', () => console.log('Lemi on http://127.0.0.1:' + PORT));
 
